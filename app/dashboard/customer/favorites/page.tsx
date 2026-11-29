@@ -2,15 +2,11 @@
 
 import { useState, useEffect } from "react";
 import Link from "next/link";
-import Image from "next/image";
-import Swal from "sweetalert2";
-import toast from "react-hot-toast";
-import { api } from "@/lib/api";
 import { useApi } from "@/hooks/useApi";
-import DataTable, { Column } from "@/components/dashboard/DataTable";
+import EquipmentCard from "@/components/EquipmentCard";
 import Loader from "@/components/Loader";
-import { formatDate } from "@/lib/utils";
 import type { Equipment } from "@/types";
+import { Heart, ArrowUpRight } from "lucide-react";
 
 interface FavoriteItem extends Equipment {
   favoritedAt?: string;
@@ -26,148 +22,73 @@ export default function FavoritesPage() {
     }
   }, [initialData]);
 
-  const handleRemove = async (equipmentId: string, name: string) => {
-    const result = await Swal.fire({
-      title: "Remove from saved?",
-      text: `Are you sure you want to remove "${name}" from your saved favorites?`,
-      icon: "warning",
-      showCancelButton: true,
-      confirmButtonColor: "#1F4D3A",
-      cancelButtonColor: "#5F6B66",
-      confirmButtonText: "Yes, remove",
-      cancelButtonText: "Keep",
-      background: "var(--card)",
-      color: "var(--foreground)",
-    });
-
-    if (!result.isConfirmed) return;
-
-    try {
-      await api(`/favorites/${equipmentId}`, { method: "DELETE" });
+  const handleFavoriteChange = (equipmentId: string, favorited: boolean) => {
+    if (!favorited) {
       setFavorites((prev) => prev.filter((item) => item._id !== equipmentId));
-      toast.success("Removed from favorites");
-    } catch (err: any) {
-      console.error("Remove favorite failed:", err);
-      toast.error(err.message || "Could not remove favorite");
     }
   };
 
-  const columns: Column<FavoriteItem>[] = [
-    {
-      header: "Equipment",
-      render: (item) => (
-        <div className="flex items-center gap-3">
-          <div className="relative w-11 h-11 rounded-[10px] overflow-hidden bg-muted shrink-0">
-            {item.image ? (
-              <Image
-                src={item.image}
-                alt={item.name}
-                fill
-                className="object-cover"
-                sizes="44px"
-                unoptimized
-              />
-            ) : (
-              <div className="w-full h-full flex items-center justify-center bg-[#2F6B52] text-white text-xs font-bold">
-                {item.name.charAt(0)}
-              </div>
-            )}
-          </div>
-          <div>
-            <Link
-              href={`/equipment/${item._id}`}
-              className="font-semibold text-foreground hover:text-primary transition-colors line-clamp-1"
-            >
-              {item.name}
-            </Link>
-            <p className="text-xs text-muted-foreground">{item.location}</p>
-          </div>
-        </div>
-      ),
-    },
-    {
-      header: "Rental rate",
-      render: (item) => (
-        <span className="text-sm font-medium text-foreground">
-          ${Number(item.price).toLocaleString()} / {item.rentalType.toLowerCase()}
-        </span>
-      ),
-    },
-    {
-      header: "Stock",
-      render: (item) => (
-        <span className="text-sm font-medium text-foreground">
-          {item.availableQuantity > 0
-            ? `${item.availableQuantity} unit${item.availableQuantity === 1 ? "" : "s"}`
-            : "Unavailable"}
-        </span>
-      ),
-    },
-    {
-      header: "Saved on",
-      render: (item) => (
-        <span className="text-sm text-foreground whitespace-nowrap">
-          {formatDate(item.favoritedAt, {
-            day: "2-digit",
-            month: "short",
-            year: "numeric",
-          })}
-        </span>
-      ),
-    },
-    {
-      header: "Actions",
-      className: "text-right",
-      render: (item) => (
-        <div className="flex items-center justify-end gap-2">
-          <Link
-            href={`/equipment/${item._id}`}
-            className="px-4 py-1.5 rounded-full text-xs font-semibold border border-border bg-card hover:bg-muted text-foreground transition-colors"
-          >
-            Rent now
-          </Link>
-          <button
-            type="button"
-            onClick={() => handleRemove(item._id, item.name)}
-            className="px-4 py-1.5 rounded-full text-xs font-semibold border border-border bg-card hover:bg-[#FBE3E0] hover:text-[#A52A1D] hover:border-[#FBE3E0] text-foreground transition-colors cursor-pointer"
-          >
-            Remove
-          </button>
-        </div>
-      ),
-    },
-  ];
-
   return (
-    <div className="space-y-7">
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-        <div className="space-y-1.5">
-          <p className="eyebrow-label">Saved Catalog</p>
-          <h1 className="font-heading text-3xl sm:text-[34px] font-bold tracking-tight text-foreground leading-none">
-            Saved favorites
+    <div className="space-y-6">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <p className="text-[11px] font-mono-num font-bold uppercase tracking-wider text-primary">
+            Shortlist
+          </p>
+          <h1 className="text-2xl font-extrabold tracking-tight text-foreground">
+            Saved Favorites
           </h1>
+          <p className="text-xs text-muted-foreground mt-0.5">
+            Shortlisted industrial equipment ready for fast escrow checkout
+          </p>
         </div>
 
         <Link
           href="/equipment"
-          className="inline-flex items-center justify-center px-6 py-3 rounded-full bg-primary text-primary-foreground text-sm font-semibold hover:opacity-90 transition-opacity self-start sm:self-auto shrink-0"
+          className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-lg bg-primary text-primary-foreground text-xs font-bold hover:opacity-90 transition-opacity self-start sm:self-auto shrink-0"
         >
-          Explore equipment
+          <span>Explore Catalog</span>
+          <ArrowUpRight className="w-3.5 h-3.5" />
         </Link>
       </div>
 
       {loading ? (
         <Loader message="Loading your saved equipment..." />
       ) : error ? (
-        <div className="rounded-[20px] bg-card border border-destructive/30 p-8 text-center text-destructive">
+        <div className="rounded-xl bg-card border border-destructive/30 p-8 text-center text-destructive">
           <p className="font-semibold text-sm">Failed to load favorites: {error}</p>
         </div>
+      ) : favorites.length === 0 ? (
+        <div className="rounded-xl bg-card border border-border p-12 text-center space-y-3">
+          <div className="w-12 h-12 rounded-xl r-primary-soft flex items-center justify-center mx-auto">
+            <Heart className="w-6 h-6" />
+          </div>
+          <p className="text-sm font-bold text-foreground">
+            No saved favorites yet
+          </p>
+          <p className="text-xs text-muted-foreground max-w-sm mx-auto">
+            Heart any item in the Equipment Catalog to bookmark it here for fast booking.
+          </p>
+          <div className="pt-2">
+            <Link
+              href="/equipment"
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-primary text-primary-foreground text-xs font-bold hover:opacity-90"
+            >
+              Browse Equipment
+            </Link>
+          </div>
+        </div>
       ) : (
-        <DataTable
-          columns={columns}
-          rows={favorites}
-          emptyMessage="You haven't saved any equipment to favorites yet."
-        />
+        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          {favorites.map((item) => (
+            <EquipmentCard
+              key={item._id}
+              item={item}
+              initialFavorited={true}
+              onFavoriteChange={handleFavoriteChange}
+            />
+          ))}
+        </div>
       )}
     </div>
   );

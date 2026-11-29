@@ -2,7 +2,6 @@
 
 import { useState, useEffect } from "react";
 import Link from "next/link";
-import Image from "next/image";
 import Swal from "sweetalert2";
 import toast from "react-hot-toast";
 import { api } from "@/lib/api";
@@ -10,6 +9,7 @@ import { useApi } from "@/hooks/useApi";
 import DataTable, { Column } from "@/components/dashboard/DataTable";
 import StatusBadge from "@/components/dashboard/StatusBadge";
 import Loader from "@/components/Loader";
+import { getCategoryFallbackImage } from "@/lib/constants";
 import type { Equipment } from "@/types";
 
 export default function AdminEquipmentPage() {
@@ -59,8 +59,8 @@ export default function AdminEquipmentPage() {
       text: `Permanently delete "${equipmentName}"? All active associations and bookmarks will be removed.`,
       icon: "warning",
       showCancelButton: true,
-      confirmButtonColor: "#C0392B",
-      cancelButtonColor: "#5F6B66",
+      confirmButtonColor: "#E11D48",
+      cancelButtonColor: "#475569",
       confirmButtonText: "Yes, delete",
       cancelButtonText: "Cancel",
       background: "var(--card)",
@@ -88,28 +88,25 @@ export default function AdminEquipmentPage() {
 
   const columns: Column<Equipment>[] = [
     {
-      header: "Equipment",
+      header: "Asset",
       render: (item) => (
-        <div className="flex items-center gap-3">
-          <div className="relative w-11 h-11 rounded-[10px] overflow-hidden bg-muted shrink-0">
-            {item.image ? (
-              <Image
-                src={item.image}
-                alt={item.name}
-                fill
-                className="object-cover"
-                sizes="44px"
-                unoptimized
-              />
-            ) : (
-              <div className="w-full h-full flex items-center justify-center bg-[#2F6B52] text-white text-xs font-bold">
-                {item.name.charAt(0)}
-              </div>
-            )}
+        <div className="flex items-center gap-3 min-w-[200px]">
+          <div className="w-10 h-10 rounded-lg overflow-hidden bg-muted border border-border shrink-0">
+            <img
+              src={item.image || getCategoryFallbackImage(item.category)}
+              alt={item.name}
+              onError={(e) => {
+                const fallback = getCategoryFallbackImage(item.category);
+                if (!e.currentTarget.src.endsWith(fallback)) {
+                  e.currentTarget.src = fallback;
+                }
+              }}
+              className="w-full h-full object-cover"
+            />
           </div>
-          <div>
+          <div className="min-w-0">
             <p className="font-semibold text-foreground line-clamp-1">{item.name}</p>
-            <p className="text-xs text-muted-foreground">
+            <p className="text-[11px] text-muted-foreground">
               {item.category.replace(" Equipment", "")}
             </p>
           </div>
@@ -120,45 +117,50 @@ export default function AdminEquipmentPage() {
       header: "Owner",
       render: (item) => (
         <div>
-          <p className="text-sm font-medium text-foreground">
+          <p className="font-semibold text-foreground">
             {item.ownerName || "Owner"}
           </p>
-          <p className="text-xs text-muted-foreground">{item.ownerEmail}</p>
+          <p className="text-[11px] font-mono-num text-muted-foreground">
+            {item.ownerEmail}
+          </p>
         </div>
       ),
     },
     {
-      header: "Rental rate",
+      header: "Rate",
       render: (item) => (
-        <span className="text-sm font-medium text-foreground">
-          ${Number(item.price).toLocaleString()} / {item.rentalType.toLowerCase()}
+        <span className="font-mono-num font-bold text-foreground whitespace-nowrap">
+          ${Number(item.price).toLocaleString()}
+          <span className="text-muted-foreground font-normal">
+            /{item.rentalType.charAt(0).toLowerCase()}
+          </span>
         </span>
       ),
     },
     {
       header: "Stock",
       render: (item) => (
-        <span className="text-sm font-medium text-foreground">
+        <span className="font-mono-num font-semibold text-foreground">
           {item.availableQuantity}
         </span>
       ),
     },
     {
-      header: "Review status",
+      header: "Status",
       render: (item) => <StatusBadge status={item.status} />,
     },
     {
       header: "Moderation",
       className: "text-right",
       render: (item) => (
-        <div className="flex items-center justify-end gap-2">
+        <div className="flex items-center justify-end gap-1.5">
           {item.status !== "approved" && (
             <button
               type="button"
               onClick={() =>
                 handleStatusChange(item._id, item.name, "approved")
               }
-              className="px-3.5 py-1.5 rounded-full text-xs font-semibold border border-border bg-card hover:bg-[#E3F3E8] hover:text-[#1E6B3F] hover:border-[#E3F3E8] text-foreground transition-colors cursor-pointer"
+              className="px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-[11px] font-semibold hover:opacity-90 transition-opacity cursor-pointer"
             >
               Approve
             </button>
@@ -170,7 +172,7 @@ export default function AdminEquipmentPage() {
               onClick={() =>
                 handleStatusChange(item._id, item.name, "rejected")
               }
-              className="px-3.5 py-1.5 rounded-full text-xs font-semibold border border-border bg-card hover:bg-[#FBF0D5] hover:text-[#8A5A0B] hover:border-[#FBF0D5] text-foreground transition-colors cursor-pointer"
+              className="px-2.5 py-1 rounded-lg bg-rose-600 text-white text-[11px] font-semibold hover:opacity-90 transition-opacity cursor-pointer"
             >
               Reject
             </button>
@@ -178,7 +180,7 @@ export default function AdminEquipmentPage() {
 
           <Link
             href={`/equipment/${item._id}`}
-            className="px-3.5 py-1.5 rounded-full text-xs font-semibold border border-border bg-card hover:bg-muted text-foreground transition-colors"
+            className="px-2.5 py-1 rounded-lg border border-border bg-card hover:bg-muted text-foreground text-[11px] font-semibold transition-colors"
           >
             Inspect
           </Link>
@@ -186,7 +188,7 @@ export default function AdminEquipmentPage() {
           <button
             type="button"
             onClick={() => handleDelete(item._id, item.name)}
-            className="px-3.5 py-1.5 rounded-full text-xs font-semibold border border-border bg-card hover:bg-[#FBE3E0] hover:text-[#A52A1D] hover:border-[#FBE3E0] text-foreground transition-colors cursor-pointer"
+            className="px-2.5 py-1 rounded-lg border border-rose-500/30 bg-rose-500/10 text-rose-600 dark:text-rose-400 text-[11px] font-semibold hover:bg-rose-500/20 transition-colors cursor-pointer"
           >
             Delete
           </button>
@@ -196,13 +198,18 @@ export default function AdminEquipmentPage() {
   ];
 
   return (
-    <div className="space-y-7">
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-        <div className="space-y-1.5">
-          <p className="eyebrow-label">Listing Governance</p>
-          <h1 className="font-heading text-3xl sm:text-[34px] font-bold tracking-tight text-foreground leading-none">
-            All equipment
+    <div className="space-y-6">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <p className="text-[11px] font-mono-num font-bold uppercase tracking-wider text-primary">
+            Catalog Moderation
+          </p>
+          <h1 className="text-2xl font-extrabold tracking-tight text-foreground">
+            Catalog Moderation Queue
           </h1>
+          <p className="text-xs text-muted-foreground mt-0.5">
+            Approve or reject owner-submitted equipment listings live
+          </p>
         </div>
 
         {/* Filter Pills */}
@@ -214,7 +221,7 @@ export default function AdminEquipmentPage() {
                 key={tab}
                 type="button"
                 onClick={() => setFilter(tab)}
-                className={`px-4 py-2 rounded-full text-xs font-semibold capitalize transition-all cursor-pointer inline-flex items-center gap-1.5 ${
+                className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold capitalize transition-colors cursor-pointer inline-flex items-center gap-1.5 ${
                   active
                     ? "bg-primary text-primary-foreground"
                     : "bg-card border border-border text-foreground hover:bg-muted"
@@ -222,13 +229,7 @@ export default function AdminEquipmentPage() {
               >
                 <span>{tab}</span>
                 {tab === "pending" && pendingCount > 0 && (
-                  <span
-                    className={`px-1.5 py-0.5 rounded-full text-[10px] font-bold ${
-                      active
-                        ? "bg-[#C8F03C] text-[#0F1E18]"
-                        : "bg-[#FBF0D5] text-[#8A5A0B]"
-                    }`}
-                  >
+                  <span className="px-1.5 py-0.5 rounded-full text-[10px] font-mono-num font-bold bg-amber-400 text-slate-950">
                     {pendingCount}
                   </span>
                 )}
@@ -241,14 +242,14 @@ export default function AdminEquipmentPage() {
       {loading ? (
         <Loader message="Loading catalog for administrative review..." />
       ) : error ? (
-        <div className="rounded-[20px] bg-card border border-destructive/30 p-8 text-center text-destructive">
+        <div className="rounded-xl bg-card border border-destructive/30 p-8 text-center text-destructive">
           <p className="font-semibold text-sm">Failed to load equipment: {error}</p>
         </div>
       ) : (
         <DataTable
           columns={columns}
           rows={filteredItems}
-          emptyMessage="No equipment listings match the selected moderation filter."
+          emptyMessage="No equipment matches this moderation filter."
         />
       )}
     </div>

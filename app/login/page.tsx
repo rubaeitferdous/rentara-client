@@ -26,19 +26,12 @@ function LoginContent() {
     }
   }, [session, sessionPending, callbackUrl, router]);
 
-  async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
-    e.preventDefault();
-
-    if (!email.trim() || !password) {
-      toast.error("Please enter both email and password.");
-      return;
-    }
-
+  async function performLogin(loginEmail: string, loginPass: string) {
     setLoading(true);
     try {
       const { error } = await signIn.email({
-        email: email.trim().toLowerCase(),
-        password,
+        email: loginEmail.trim().toLowerCase(),
+        password: loginPass,
       });
 
       if (error) {
@@ -51,8 +44,8 @@ function LoginContent() {
         icon: "success",
         title: "Welcome Back!",
         text: "You have signed in successfully.",
-        confirmButtonColor: "#1F4D3A",
-        timer: 1500,
+        confirmButtonColor: "#1D4ED8",
+        timer: 1400,
         showConfirmButton: false,
       });
 
@@ -64,6 +57,17 @@ function LoginContent() {
     } finally {
       setLoading(false);
     }
+  }
+
+  async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+
+    if (!email.trim() || !password) {
+      toast.error("Please enter both email and password.");
+      return;
+    }
+
+    await performLogin(email, password);
   }
 
   const handleGoogleSignIn = async () => {
@@ -79,54 +83,52 @@ function LoginContent() {
   };
 
   return (
-    <div className="min-h-screen grid grid-cols-1 lg:grid-cols-[minmax(440px,43%)_1fr] bg-background">
-      {/* Left Deep Forest Brand Panel */}
-      <div className="hidden lg:flex flex-col justify-between bg-[#0F1E18] text-white p-12">
-        <Link href="/" className="inline-flex items-center gap-2.5 w-fit">
-          <div className="w-8 h-8 rounded-[10px] bg-[#C8F03C] text-[#0F1E18] flex items-center justify-center font-heading font-bold text-lg">
+    <div className="min-h-screen grid md:grid-cols-2 bg-card">
+      {/* Left Obsidian Carbon Panel */}
+      <div className="hidden md:flex bg-[#090D16] text-white p-8 sm:p-12 flex-col justify-between">
+        <Link
+          href="/"
+          className="flex items-center gap-2.5 font-extrabold tracking-tight text-base w-fit"
+        >
+          <span className="w-8 h-8 rounded-lg bg-blue-600 flex items-center justify-center text-white text-sm">
             R
-          </div>
-          <span className="font-heading font-bold text-[22px] tracking-tight text-white">
-            Rentara
           </span>
+          <span>RENTARA</span>
         </Link>
 
-        <div className="rounded-[32px] overflow-hidden bg-[#2F6B52] h-[300px] relative my-8">
-          <img
-            src="https://images.unsplash.com/photo-1581094288338-2314dddb7ece?w=1000&q=80"
-            alt="Industrial fleet equipment"
-            className="w-full h-full object-cover opacity-80"
-          />
-          <div className="absolute inset-0 bg-gradient-to-t from-[#0F1E18]/60 via-transparent to-transparent" />
+        <div className="space-y-4 my-10 max-w-lg">
+          <h1 className="text-3xl sm:text-4xl font-extrabold leading-tight tracking-tight">
+            Precision Equipment Access,{" "}
+            <span className="text-amber-400">Backed by Escrow Trust.</span>
+          </h1>
+          <p className="text-sm text-slate-400 leading-relaxed">
+            Sign in via BetterAuth email/password or Google OAuth for automatic
+            routing to your Customer, Owner Fleet, or Admin portal.
+          </p>
         </div>
 
-        <div className="space-y-3">
-          <h2 className="font-heading text-[44px] font-bold tracking-tight leading-[1.12]">
-            <span className="block text-white">Gear up in minutes,</span>
-            <span className="block text-[#C8F03C]">not months.</span>
-          </h2>
-          <p className="text-[15px] text-[#9FB0A8]">
-            Join verified renters and owners across Bangladesh.
-          </p>
+        <div className="text-xs font-mono-num text-slate-500">
+          BETTERAUTH · RBAC PORTAL ROUTING
         </div>
       </div>
 
       {/* Right Form Panel */}
-      <div className="relative flex flex-col justify-center px-6 py-10 sm:px-12 lg:px-20">
-        {/* Top Utility Row */}
-        <div className="flex items-center justify-between lg:justify-end mb-8 lg:mb-0 lg:absolute lg:top-8 lg:right-10 lg:left-10">
-          <Link href="/" className="inline-flex items-center gap-2.5 lg:hidden">
-            <div className="w-8 h-8 rounded-[10px] bg-[#C8F03C] text-[#0F1E18] flex items-center justify-center font-heading font-bold text-lg">
+      <div className="relative bg-card flex flex-col justify-center p-6 sm:p-12">
+        <div className="flex items-center justify-between md:justify-end md:absolute md:top-6 md:right-6 mb-8 md:mb-0">
+          <Link
+            href="/"
+            className="flex items-center gap-2 font-extrabold text-sm text-foreground md:hidden"
+          >
+            <span className="w-7 h-7 rounded-lg bg-primary text-primary-foreground flex items-center justify-center text-xs">
               R
-            </div>
-            <span className="font-heading font-bold text-xl text-foreground">
-              Rentara
             </span>
+            <span>RENTARA</span>
           </Link>
-          <div className="flex items-center gap-3">
+
+          <div className="flex items-center gap-2.5">
             <Link
               href="/"
-              className="text-xs font-semibold text-muted-foreground hover:text-foreground transition-colors"
+              className="text-xs font-semibold text-muted-foreground hover:text-foreground"
             >
               Back to site
             </Link>
@@ -134,68 +136,20 @@ function LoginContent() {
           </div>
         </div>
 
-        <div className="w-full max-w-[520px] mx-auto space-y-6">
-          <div className="space-y-2">
-            <h1 className="font-heading text-4xl font-bold tracking-tight text-foreground">
-              Welcome back
-            </h1>
-            <p className="text-[15px] text-muted-foreground">
-              Sign in to manage your rentals and listings.
+        <div className="max-w-md mx-auto w-full space-y-5">
+          <div>
+            <h2 className="text-2xl font-extrabold tracking-tight text-foreground">
+              Sign in to Rentara
+            </h2>
+            <p className="text-xs text-muted-foreground mt-1">
+              Redirected automatically to your role dashboard.
             </p>
           </div>
 
-          <form onSubmit={onSubmit} className="space-y-5">
-            <div className="space-y-1.5">
-              <label className="block text-[13px] font-semibold text-foreground">
-                Email
-              </label>
-              <input
-                name="email"
-                type="email"
-                required
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder="you@domain.com"
-                className="w-full h-12 px-4 rounded-[12px] border border-border bg-card text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring/30 transition-all"
-              />
-            </div>
-
-            <div className="space-y-1.5">
-              <label className="block text-[13px] font-semibold text-foreground">
-                Password
-              </label>
-              <input
-                name="password"
-                type="password"
-                required
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                placeholder="••••••••"
-                className="w-full h-12 px-4 rounded-[12px] border border-border bg-card text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring/30 transition-all"
-              />
-            </div>
-
-            <button
-              type="submit"
-              disabled={loading}
-              className="w-full h-[54px] rounded-full bg-primary text-primary-foreground text-[15px] font-semibold hover:opacity-90 transition-opacity disabled:opacity-60 cursor-pointer"
-            >
-              {loading ? "Signing in..." : "Sign in"}
-            </button>
-          </form>
-
-          {/* Divider */}
-          <div className="relative flex items-center gap-4 my-2">
-            <div className="flex-1 h-px bg-border" />
-            <span className="text-[13px] font-medium text-muted-foreground">or</span>
-            <div className="flex-1 h-px bg-border" />
-          </div>
-
-          {/* Google Button */}
           <button
             type="button"
             onClick={handleGoogleSignIn}
-            className="w-full h-[52px] rounded-full border border-border bg-card hover:bg-muted text-foreground text-[15px] font-semibold transition-colors flex items-center justify-center gap-3 cursor-pointer"
+            className="w-full py-2.5 rounded-xl border border-border bg-card hover:bg-muted text-foreground text-xs font-semibold transition-colors flex items-center justify-center gap-2.5 cursor-pointer"
           >
             <svg className="w-4 h-4" viewBox="0 0 24 24">
               <path
@@ -218,17 +172,63 @@ function LoginContent() {
             <span>Continue with Google</span>
           </button>
 
-          <div className="text-center space-y-2 pt-2">
-            <p className="text-sm font-medium text-primary">
-              <span className="text-muted-foreground font-normal">New to Rentara? </span>
-              <Link href="/register" className="font-semibold hover:underline">
-                Create an account
-              </Link>
-            </p>
-            <p className="text-xs text-muted-foreground">
-              Protected by BetterAuth and JWT
-            </p>
+          <div className="relative flex items-center gap-3">
+            <div className="flex-1 h-px bg-border" />
+            <span className="text-[11px] font-mono-num uppercase text-muted-foreground">
+              or credentials
+            </span>
+            <div className="flex-1 h-px bg-border" />
           </div>
+
+          <form onSubmit={onSubmit} className="space-y-3">
+            <div>
+              <label className="text-xs font-semibold block mb-1 text-foreground">
+                Email Address
+              </label>
+              <input
+                name="email"
+                type="email"
+                required
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="you@domain.com"
+                className="w-full px-3 py-2.5 rounded-lg bg-secondary border border-border text-xs text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-primary"
+              />
+            </div>
+
+            <div>
+              <label className="text-xs font-semibold block mb-1 text-foreground">
+                Password
+              </label>
+              <input
+                name="password"
+                type="password"
+                required
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder="••••••••••••"
+                className="w-full px-3 py-2.5 rounded-lg bg-secondary border border-border text-xs text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-primary"
+              />
+            </div>
+
+            <button
+              type="submit"
+              disabled={loading}
+              className="w-full py-2.5 rounded-xl bg-primary text-primary-foreground text-xs font-bold hover:opacity-90 transition-opacity disabled:opacity-60 cursor-pointer"
+            >
+              {loading ? "Signing in..." : "Sign In"}
+            </button>
+          </form>
+
+          <p className="text-center text-xs text-muted-foreground">
+            New to Rentara?{" "}
+            <Link
+              href="/register"
+              className="text-primary font-semibold hover:underline"
+            >
+              Create Account
+            </Link>
+          </p>
         </div>
       </div>
     </div>

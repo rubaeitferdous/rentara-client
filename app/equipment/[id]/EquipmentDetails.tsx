@@ -6,16 +6,11 @@ import toast from "react-hot-toast";
 import { api } from "@/lib/api";
 import { useApi } from "@/hooks/useApi";
 import { calcAmount } from "@/lib/pricing";
+import { getCategoryFallbackImage } from "@/lib/constants";
 import type { Equipment } from "@/types";
 import BookingModal from "@/components/BookingModal";
 import Loader from "@/components/Loader";
-import {
-  MapPin,
-  Heart,
-  ArrowLeft,
-  AlertCircle,
-  ShieldCheck,
-} from "lucide-react";
+import { ArrowLeft, AlertCircle, Mail, ShieldCheck } from "lucide-react";
 
 interface EquipmentDetailsProps {
   id: string;
@@ -27,6 +22,7 @@ export default function EquipmentDetails({ id, userRole }: EquipmentDetailsProps
   const [isFavorited, setIsFavorited] = useState(false);
   const [favLoading, setFavLoading] = useState(false);
   const [bookingModalOpen, setBookingModalOpen] = useState(false);
+  const [imgSrc, setImgSrc] = useState<string>("");
 
   const todayStr = new Date().toISOString().slice(0, 10);
   const [startDate, setStartDate] = useState(todayStr);
@@ -34,6 +30,12 @@ export default function EquipmentDetails({ id, userRole }: EquipmentDetailsProps
   const [quantity, setQuantity] = useState(1);
 
   const canBook = userRole === "customer" || userRole === "admin";
+
+  useEffect(() => {
+    if (item) {
+      setImgSrc(item.image || getCategoryFallbackImage(item.category));
+    }
+  }, [item]);
 
   useEffect(() => {
     if (!canBook || !id) return;
@@ -45,7 +47,9 @@ export default function EquipmentDetails({ id, userRole }: EquipmentDetailsProps
 
   const handleToggleFavorite = async () => {
     if (!canBook) {
-      toast.error("Only customer or administrator accounts can save items to favorites.");
+      toast.error(
+        "Only customer or administrator accounts can save items to favorites."
+      );
       return;
     }
 
@@ -77,10 +81,10 @@ export default function EquipmentDetails({ id, userRole }: EquipmentDetailsProps
   if (error || !item) {
     return (
       <div className="max-w-3xl mx-auto px-4 py-20 text-center space-y-4">
-        <div className="w-16 h-16 rounded-2xl bg-destructive/10 text-destructive flex items-center justify-center mx-auto">
-          <AlertCircle className="w-8 h-8" />
+        <div className="w-14 h-14 rounded-xl bg-destructive/10 text-destructive flex items-center justify-center mx-auto">
+          <AlertCircle className="w-7 h-7" />
         </div>
-        <h2 className="font-heading text-2xl font-bold text-foreground">
+        <h2 className="text-2xl font-extrabold text-foreground">
           Equipment Not Available
         </h2>
         <p className="text-sm text-muted-foreground">
@@ -88,15 +92,16 @@ export default function EquipmentDetails({ id, userRole }: EquipmentDetailsProps
         </p>
         <Link
           href="/equipment"
-          className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-primary text-primary-foreground text-sm font-semibold"
+          className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-primary text-primary-foreground text-xs font-bold"
         >
           <ArrowLeft className="w-4 h-4" />
-          <span>Back to equipment</span>
+          <span>Back to Catalog</span>
         </Link>
       </div>
     );
   }
 
+  const fallbackImg = getCategoryFallbackImage(item.category);
   const isAvailable = item.availableQuantity > 0;
   const shortCategory = item.category
     .replace(" Equipment", "")
@@ -117,332 +122,344 @@ export default function EquipmentDetails({ id, userRole }: EquipmentDetailsProps
     quantity
   );
 
-  const termsList = (item.terms || "")
-    .split(/\n+|\.\s+/)
-    .map((t) => t.trim())
-    .filter(Boolean);
+  // Equivalent multi-horizon reference tiers
+  const dailyRef =
+    item.rentalType === "Daily"
+      ? item.price
+      : item.rentalType === "Weekly"
+        ? Math.round(item.price / 7)
+        : Math.round(item.price / 30);
+  const weeklyRef =
+    item.rentalType === "Weekly" ? item.price : Math.round(dailyRef * 6);
+  const monthlyRef =
+    item.rentalType === "Monthly" ? item.price : Math.round(dailyRef * 22);
 
   return (
-    <div className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-10 py-8 md:py-12 space-y-8">
-      {/* Breadcrumb */}
-      <nav className="flex items-center gap-2 text-[13px] font-medium text-muted-foreground">
-        <Link href="/equipment" className="hover:text-foreground transition-colors">
-          Equipment
-        </Link>
-        <span>/</span>
-        <Link
-          href={`/equipment?category=${encodeURIComponent(item.category)}`}
-          className="hover:text-foreground transition-colors"
-        >
-          {shortCategory}
-        </Link>
-        <span>/</span>
-        <span className="text-foreground truncate">{item.name}</span>
-      </nav>
+    <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-5">
+      <Link
+        href="/equipment"
+        className="inline-flex items-center gap-1.5 text-xs font-semibold text-muted-foreground hover:text-foreground transition-colors"
+      >
+        ← Back to Catalog
+      </Link>
 
-      {/* Main Two-Column Grid */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
-        {/* Left Column: Media, Specs Grid, About, Terms */}
-        <div className="lg:col-span-7 space-y-8">
-          {/* Hero Visual */}
-          <div className="relative aspect-[820/500] w-full rounded-[28px] overflow-hidden bg-[#2F6B52] border border-border">
+      <div className="grid lg:grid-cols-12 gap-6 items-start">
+        {/* Left Column */}
+        <div className="lg:col-span-7 space-y-5">
+          <div className="rounded-2xl overflow-hidden border border-border bg-slate-900">
             <img
-              src={
-                item.image ||
-                "https://images.unsplash.com/photo-1581094288338-2314dddb7ece?w=1200"
-              }
+              src={imgSrc || fallbackImg}
               alt={item.name}
-              onError={(e) => {
-                e.currentTarget.style.display = "none";
+              onError={() => {
+                if (imgSrc !== fallbackImg) setImgSrc(fallbackImg);
               }}
-              className="w-full h-full object-cover"
+              className="w-full h-72 sm:h-80 object-cover"
             />
+          </div>
 
-            <div className="absolute top-5 left-5">
-              <span className="px-3 py-1 rounded-full text-xs font-semibold bg-[#C8F03C] text-[#0F1E18]">
+          <div>
+            <div className="flex flex-wrap items-center gap-2 mb-2">
+              <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold r-primary-soft">
                 {shortCategory}
               </span>
-            </div>
-
-            {canBook && (
-              <button
-                type="button"
-                onClick={handleToggleFavorite}
-                disabled={favLoading}
-                className={`absolute top-5 right-5 inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-xs font-semibold transition-all cursor-pointer ${
-                  isFavorited
-                    ? "bg-[#FBE3E0] text-[#A52A1D]"
-                    : "bg-white/95 text-[#10161A] hover:bg-[#C8F03C] hover:text-[#0F1E18]"
-                }`}
-              >
-                <Heart
-                  className={`w-3.5 h-3.5 ${isFavorited ? "fill-[#A52A1D]" : ""}`}
-                />
-                <span>{isFavorited ? "Saved" : "Save"}</span>
-              </button>
-            )}
-          </div>
-
-          {/* 3x2 Specification Cards */}
-          <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
-            {[
-              { label: "Brand", value: item.brand || "Industrial" },
-              { label: "Model", value: item.model || "Standard" },
-              { label: "Condition", value: item.condition || "Excellent" },
-              { label: "Location", value: item.location },
-              { label: "Rental Type", value: item.rentalType },
-              {
-                label: "Stock",
-                value: `${item.availableQuantity} unit${item.availableQuantity === 1 ? "" : "s"}`,
-              },
-            ].map((spec) => (
-              <div
-                key={spec.label}
-                className="rounded-[16px] bg-card border border-border p-4 space-y-1"
-              >
-                <span className="block text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
-                  {spec.label}
-                </span>
-                <span className="block text-[15px] font-semibold text-foreground truncate">
-                  {spec.value}
-                </span>
-              </div>
-            ))}
-          </div>
-
-          {/* About This Equipment */}
-          <div className="space-y-3">
-            <h2 className="font-heading text-[22px] font-bold text-foreground">
-              About this equipment
-            </h2>
-            <p className="text-[15px] text-muted-foreground leading-relaxed whitespace-pre-line">
-              {item.description}
-            </p>
-          </div>
-
-          {/* Rental Terms & Conditions */}
-          {termsList.length > 0 && (
-            <div className="rounded-[24px] bg-card border border-border p-6 sm:p-7 space-y-4">
-              <h3 className="font-heading text-lg font-bold text-foreground">
-                Rental terms &amp; conditions
-              </h3>
-              <ul className="space-y-3">
-                {termsList.map((term, idx) => (
-                  <li
-                    key={idx}
-                    className="flex items-start gap-3 text-sm text-muted-foreground leading-relaxed"
-                  >
-                    <span className="w-2 h-2 rounded-full bg-primary mt-2 shrink-0" />
-                    <span>{term}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          )}
-        </div>
-
-        {/* Right Column: Title, Booking Calculator Card, Owner Card */}
-        <div className="lg:col-span-5 space-y-6 lg:sticky lg:top-24">
-          {/* Badges & Header */}
-          <div className="space-y-3">
-            <div className="flex flex-wrap items-center gap-2.5">
-              <span className="px-3 py-1 rounded-full text-xs font-semibold bg-[#C8F03C] text-[#0F1E18]">
-                {shortCategory}
+              <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold r-volt-soft">
+                Stripe Escrow Protected
               </span>
-              <span className="px-3 py-1 rounded-full text-xs font-semibold bg-[#E3F3E8] text-[#1E6B3F] dark:bg-emerald-950/60 dark:text-emerald-300">
-                {item.condition || "Excellent"}
-              </span>
-            </div>
-
-            <h1 className="font-heading text-3xl sm:text-[38px] font-bold tracking-tight text-foreground leading-tight">
-              {item.name}
-            </h1>
-
-            <p className="text-sm text-muted-foreground">
-              {[item.brand, item.model].filter(Boolean).join(" · ") ||
-                "Verified commercial & industrial grade equipment"}
-            </p>
-
-            <div className="flex items-center gap-1.5 text-sm font-medium text-primary">
-              <MapPin className="w-4 h-4 shrink-0" />
-              <span>{item.location}</span>
-            </div>
-          </div>
-
-          {/* Booking Card */}
-          <div className="rounded-[28px] bg-card border border-border p-7 space-y-6">
-            <div className="flex items-baseline justify-between gap-3">
-              <div className="flex items-baseline gap-1.5">
-                <span className="font-heading text-[40px] font-bold text-foreground leading-none">
-                  ${item.price}
-                </span>
-                <span className="text-[15px] text-muted-foreground">
-                  / {item.rentalType.toLowerCase()}
-                </span>
-              </div>
-
               <span
-                className={`px-3 py-1 rounded-full text-xs font-semibold ${
+                className={`px-2.5 py-0.5 rounded-full text-[11px] font-bold font-mono-num ${
                   isAvailable
-                    ? "bg-[#E3F3E8] text-[#1E6B3F] dark:bg-emerald-950/60 dark:text-emerald-300"
-                    : "bg-[#FBE3E0] text-[#A52A1D] dark:bg-red-950/60 dark:text-red-300"
+                    ? "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400"
+                    : "bg-rose-500/15 text-rose-600 dark:text-rose-400"
                 }`}
               >
                 {isAvailable
-                  ? `${item.availableQuantity} in stock`
-                  : "Rented out"}
+                  ? `${item.availableQuantity} In Stock`
+                  : "Rented Out"}
               </span>
+            </div>
+
+            <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-foreground">
+              {item.name}
+            </h1>
+            <p className="text-xs text-muted-foreground mt-1">
+              {item.location} · Verified Owner:{" "}
+              <strong className="text-foreground">
+                {item.ownerName || "Fleet Partner"}
+              </strong>{" "}
+              ·{" "}
+              <span className="font-mono-num">
+                {item.rentalType} Basis
+              </span>
+            </p>
+          </div>
+
+          {/* Technical Specifications & Compliance */}
+          <div className="bg-card border border-border rounded-xl p-5">
+            <h2 className="text-xs font-bold uppercase tracking-wider text-primary mb-3 font-mono-num">
+              Technical Specifications &amp; Compliance
+            </h2>
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 text-xs">
+              <div className="p-3 rounded-lg bg-secondary">
+                <span className="text-muted-foreground block">Brand</span>
+                <strong className="font-mono-num text-foreground">
+                  {item.brand || "Industrial"}
+                </strong>
+              </div>
+              <div className="p-3 rounded-lg bg-secondary">
+                <span className="text-muted-foreground block">Model</span>
+                <strong className="font-mono-num text-foreground">
+                  {item.model || "Standard"}
+                </strong>
+              </div>
+              <div className="p-3 rounded-lg bg-secondary">
+                <span className="text-muted-foreground block">Safety / Condition</span>
+                <strong className="font-mono-num text-emerald-600 dark:text-emerald-400">
+                  {item.condition || "Excellent"}
+                </strong>
+              </div>
+              <div className="p-3 rounded-lg bg-secondary">
+                <span className="text-muted-foreground block">Billing Cycle</span>
+                <strong className="font-mono-num text-foreground">
+                  {item.rentalType}
+                </strong>
+              </div>
+              <div className="p-3 rounded-lg bg-secondary">
+                <span className="text-muted-foreground block">Fleet Stock</span>
+                <strong className="font-mono-num text-foreground">
+                  {item.availableQuantity} units
+                </strong>
+              </div>
+              <div className="p-3 rounded-lg bg-secondary">
+                <span className="text-muted-foreground block">Depot Hub</span>
+                <strong className="font-mono-num text-foreground truncate block">
+                  {item.location}
+                </strong>
+              </div>
+            </div>
+          </div>
+
+          {/* Description & Terms */}
+          <div className="bg-card border border-border rounded-xl p-5 space-y-4">
+            <div>
+              <h3 className="text-xs font-bold uppercase tracking-wider text-primary mb-2 font-mono-num">
+                Operational Description
+              </h3>
+              <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed whitespace-pre-line">
+                {item.description}
+              </p>
+            </div>
+
+            {item.terms && (
+              <div className="pt-4 border-t border-border">
+                <h3 className="text-xs font-bold uppercase tracking-wider text-muted-foreground mb-2 font-mono-num">
+                  Rental Terms &amp; Conditions
+                </h3>
+                <p className="text-xs text-muted-foreground leading-relaxed whitespace-pre-line">
+                  {item.terms}
+                </p>
+              </div>
+            )}
+          </div>
+        </div>
+
+        {/* Right Sticky Multi-Horizon Pricing & Owner Card */}
+        <div className="lg:col-span-5 space-y-4 lg:sticky lg:top-20">
+          <div className="bg-card border border-border rounded-2xl p-5 space-y-4 shadow-sm">
+            <div className="flex items-center justify-between">
+              <h2 className="text-sm font-extrabold text-foreground">
+                Multi-Horizon Pricing
+              </h2>
+              <span className="text-[11px] font-mono-num text-primary font-bold">
+                ACTIVE: {item.rentalType.toUpperCase()}
+              </span>
+            </div>
+
+            {/* Horizon Reference Grid */}
+            <div className="grid grid-cols-3 gap-2">
+              {[
+                { key: "Daily", lbl: "Daily", val: dailyRef },
+                { key: "Weekly", lbl: "Weekly", val: weeklyRef },
+                { key: "Monthly", lbl: "Monthly", val: monthlyRef },
+              ].map((tier) => {
+                const isActive = item.rentalType === tier.key;
+                return (
+                  <div
+                    key={tier.key}
+                    className={`p-3 rounded-xl border text-left transition ${
+                      isActive
+                        ? "r-primary-soft border-primary"
+                        : "bg-secondary border-border"
+                    }`}
+                  >
+                    <span className="text-[10px] font-bold uppercase block">
+                      {tier.lbl}
+                    </span>
+                    <span className="font-mono-num font-extrabold text-base text-foreground">
+                      ${tier.val}
+                    </span>
+                  </div>
+                );
+              })}
             </div>
 
             {canBook ? (
               <>
-                <div className="space-y-4">
-                  <div className="grid grid-cols-2 gap-3.5">
-                    <div className="space-y-1.5">
-                      <label className="block text-[13px] font-semibold text-foreground">
-                        Start date
-                      </label>
-                      <input
-                        type="date"
-                        min={todayStr}
-                        value={startDate}
-                        onChange={(e) => {
-                          setStartDate(e.target.value);
-                          if (e.target.value > endDate) setEndDate(e.target.value);
-                        }}
-                        className="w-full h-11 px-3 rounded-[12px] border border-border bg-background text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-ring/30"
-                      />
-                    </div>
-                    <div className="space-y-1.5">
-                      <label className="block text-[13px] font-semibold text-foreground">
-                        End date
-                      </label>
-                      <input
-                        type="date"
-                        min={startDate || todayStr}
-                        value={endDate}
-                        onChange={(e) => setEndDate(e.target.value)}
-                        className="w-full h-11 px-3 rounded-[12px] border border-border bg-background text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-ring/30"
-                      />
-                    </div>
-                  </div>
-
-                  <div className="space-y-1.5">
-                    <label className="block text-[13px] font-semibold text-foreground">
-                      Units required
+                {/* Dates & Quantity */}
+                <div className="grid grid-cols-2 gap-3">
+                  <div>
+                    <label className="text-[11px] font-semibold text-muted-foreground block mb-1">
+                      Start Date
                     </label>
                     <input
-                      type="number"
-                      min={1}
-                      max={Math.max(1, item.availableQuantity)}
-                      value={quantity}
-                      onChange={(e) =>
-                        setQuantity(
-                          Math.min(
-                            Math.max(1, parseInt(e.target.value, 10) || 1),
-                            Math.max(1, item.availableQuantity)
-                          )
-                        )
-                      }
-                      className="w-full h-11 px-3.5 rounded-[12px] border border-border bg-background text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-ring/30"
+                      type="date"
+                      min={todayStr}
+                      value={startDate}
+                      onChange={(e) => {
+                        setStartDate(e.target.value);
+                        if (e.target.value > endDate) setEndDate(e.target.value);
+                      }}
+                      className="w-full px-3 py-2 rounded-lg bg-secondary border border-border text-xs font-mono-num text-foreground"
+                    />
+                  </div>
+                  <div>
+                    <label className="text-[11px] font-semibold text-muted-foreground block mb-1">
+                      End Date
+                    </label>
+                    <input
+                      type="date"
+                      min={startDate || todayStr}
+                      value={endDate}
+                      onChange={(e) => setEndDate(e.target.value)}
+                      className="w-full px-3 py-2 rounded-lg bg-secondary border border-border text-xs font-mono-num text-foreground"
                     />
                   </div>
                 </div>
 
-                {/* Live Cost Breakdown */}
-                <div className="space-y-2.5 text-sm pt-2">
+                {/* Units Stepper */}
+                <div className="flex items-center justify-between p-3 rounded-xl bg-secondary border border-border">
+                  <span className="text-xs font-semibold text-foreground">
+                    Units Required
+                  </span>
+                  <div className="flex items-center gap-3">
+                    <button
+                      type="button"
+                      onClick={() => setQuantity((q) => Math.max(1, q - 1))}
+                      className="w-7 h-7 rounded-lg bg-card border border-border font-bold text-foreground cursor-pointer"
+                    >
+                      -
+                    </button>
+                    <span className="font-mono-num font-bold text-sm text-foreground">
+                      {quantity}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setQuantity((q) =>
+                          Math.min(Math.max(1, item.availableQuantity), q + 1)
+                        )
+                      }
+                      className="w-7 h-7 rounded-lg bg-card border border-border font-bold text-foreground cursor-pointer"
+                    >
+                      +
+                    </button>
+                  </div>
+                </div>
+
+                {/* Line Item Breakdown */}
+                <div className="space-y-2 text-xs pt-1">
                   <div className="flex justify-between">
                     <span className="text-muted-foreground">
-                      ${item.price} × {diffDays} {diffDays === 1 ? "day" : "days"} ({quantity} unit
-                      {quantity > 1 ? "s" : ""})
+                      Subtotal ({diffDays} day{diffDays > 1 ? "s" : ""} ×{" "}
+                      {quantity} unit{quantity > 1 ? "s" : ""})
                     </span>
-                    <span className="font-semibold text-foreground">
+                    <span className="font-mono-num font-semibold text-foreground">
                       ${estimatedTotal.toFixed(2)}
                     </span>
                   </div>
                   <div className="flex justify-between">
-                    <span className="text-muted-foreground">Security deposit</span>
-                    <span className="font-semibold text-foreground">$0.00</span>
+                    <span className="text-muted-foreground">
+                      Escrow Protection Fee
+                    </span>
+                    <span className="font-mono-num font-semibold text-emerald-600 dark:text-emerald-400">
+                      Included ($0.00)
+                    </span>
                   </div>
-                  <div className="flex justify-between">
-                    <span className="text-muted-foreground">Platform fee</span>
-                    <span className="font-semibold text-foreground">$0.00</span>
+                  <div className="flex justify-between pt-3 border-t border-border text-sm font-extrabold">
+                    <span className="text-foreground">Total Escrow Checkout</span>
+                    <span className="font-mono-num text-primary">
+                      ${estimatedTotal.toFixed(2)}
+                    </span>
                   </div>
                 </div>
 
-                <div className="border-t border-border pt-4 flex items-center justify-between">
-                  <span className="text-base font-bold text-foreground">Total</span>
-                  <span className="font-heading text-[22px] font-bold text-primary">
-                    ${estimatedTotal.toFixed(2)}
-                  </span>
-                </div>
+                <button
+                  type="button"
+                  disabled={!isAvailable}
+                  onClick={() => setBookingModalOpen(true)}
+                  className="w-full py-3 rounded-xl bg-primary text-primary-foreground text-xs font-bold hover:opacity-90 transition-opacity disabled:opacity-50 cursor-pointer"
+                >
+                  {isAvailable
+                    ? "Reserve with Stripe Escrow"
+                    : "Currently Unavailable"}
+                </button>
 
-                <div className="space-y-3">
-                  <button
-                    type="button"
-                    disabled={!isAvailable}
-                    onClick={() => setBookingModalOpen(true)}
-                    className="w-full h-[52px] rounded-full bg-primary text-primary-foreground text-[15px] font-semibold hover:opacity-90 transition-opacity disabled:opacity-50 cursor-pointer"
-                  >
-                    {isAvailable ? "Reserve & pay with Stripe" : "Currently unavailable"}
-                  </button>
-                  <p className="text-center text-xs text-muted-foreground">
-                    Stripe escrow protected · instant availability check
-                  </p>
-                </div>
+                <button
+                  type="button"
+                  onClick={handleToggleFavorite}
+                  disabled={favLoading}
+                  className="w-full py-2.5 rounded-xl bg-secondary border border-border text-xs font-semibold text-foreground hover:bg-muted transition-colors cursor-pointer"
+                >
+                  {isFavorited ? "Saved in Favorites ♥" : "Save to Favorites ♡"}
+                </button>
               </>
             ) : (
-              <div className="p-4 rounded-2xl bg-[#FBF0D5] text-[#8A5A0B] dark:bg-amber-950/50 dark:text-amber-300 text-xs font-semibold text-center">
-                Viewing as {userRole.toUpperCase()}. Equipment booking and favorites are enabled
-                for Customer and Administrator accounts.
+              <div className="p-3.5 rounded-xl bg-amber-500/15 border border-amber-500/30 text-xs font-semibold text-amber-600 dark:text-amber-400 text-center">
+                Viewing as {userRole.toUpperCase()}. Equipment booking and
+                favorites are available to Customer and Administrator accounts.
               </div>
             )}
           </div>
 
-          {/* Owner Card */}
-          <div className="rounded-[24px] bg-card border border-border p-6 space-y-5">
-            <div className="flex items-center justify-between gap-3">
-              <div className="flex items-center gap-3.5 min-w-0">
-                <div className="w-14 h-14 rounded-full overflow-hidden bg-[#8A6A2F] text-white flex items-center justify-center font-heading font-bold text-lg shrink-0">
-                  {item.ownerImage ? (
-                    <img
-                      src={item.ownerImage}
-                      alt={item.ownerName}
-                      className="w-full h-full object-cover"
-                    />
-                  ) : (
-                    item.ownerName?.charAt(0).toUpperCase() || "O"
-                  )}
-                </div>
-                <div className="min-w-0">
-                  <p className="text-[17px] font-bold text-foreground truncate">
-                    {item.ownerName || "Equipment Owner"}
-                  </p>
-                  <p className="text-[13px] text-muted-foreground truncate">
-                    Verified owner · {item.ownerEmail}
-                  </p>
-                </div>
+          {/* Owner Identity Card */}
+          <div className="bg-card border border-border rounded-2xl p-4 flex items-center justify-between gap-3">
+            <div className="flex items-center gap-3 min-w-0">
+              <div className="w-10 h-10 rounded-full overflow-hidden bg-primary text-primary-foreground flex items-center justify-center font-bold text-sm shrink-0">
+                {item.ownerImage ? (
+                  <img
+                    src={item.ownerImage}
+                    alt={item.ownerName}
+                    className="w-full h-full object-cover"
+                  />
+                ) : (
+                  item.ownerName?.charAt(0).toUpperCase() || "O"
+                )}
               </div>
-
-              <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-semibold bg-[#E3F3E8] text-[#1E6B3F] dark:bg-emerald-950/60 dark:text-emerald-300 shrink-0">
-                <ShieldCheck className="w-3.5 h-3.5" />
-                Verified
-              </span>
+              <div className="min-w-0">
+                <div className="flex items-center gap-1.5">
+                  <p className="text-xs font-bold text-foreground truncate">
+                    {item.ownerName || "Verified Owner"}
+                  </p>
+                  <ShieldCheck className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
+                </div>
+                <p className="text-[11px] font-mono-num text-muted-foreground truncate">
+                  {item.ownerEmail}
+                </p>
+              </div>
             </div>
 
             <a
               href={`mailto:${item.ownerEmail}?subject=${encodeURIComponent(
                 `Inquiry regarding ${item.name} on Rentara`
               )}`}
-              className="w-full h-11 rounded-full border border-border bg-card hover:bg-muted text-foreground text-sm font-semibold flex items-center justify-center transition-colors"
+              className="px-3 py-1.5 rounded-lg bg-secondary border border-border text-xs font-semibold text-foreground hover:bg-muted inline-flex items-center gap-1.5 shrink-0"
             >
-              Contact owner
+              <Mail className="w-3.5 h-3.5 text-primary" />
+              <span>Contact</span>
             </a>
           </div>
         </div>
       </div>
 
-      {/* Booking Modal */}
       {bookingModalOpen && (
         <BookingModal
           equipment={item}

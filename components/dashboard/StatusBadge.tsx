@@ -3,38 +3,42 @@ export default function StatusBadge({ status }: { status?: string }) {
 
   const styles: Record<string, string> = {
     approved:
-      "bg-[#E3F3E8] text-[#1E6B3F] dark:bg-emerald-950/60 dark:text-emerald-300",
-    confirmed:
-      "bg-[#E3F3E8] text-[#1E6B3F] dark:bg-emerald-950/60 dark:text-emerald-300",
-    paid: "bg-[#E3F3E8] text-[#1E6B3F] dark:bg-emerald-950/60 dark:text-emerald-300",
+      "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-emerald-500/30",
+    paid:
+      "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-emerald-500/30",
     verified:
-      "bg-[#E3F3E8] text-[#1E6B3F] dark:bg-emerald-950/60 dark:text-emerald-300",
-    owner:
-      "bg-[#E3F3E8] text-[#1E6B3F] dark:bg-emerald-950/60 dark:text-emerald-300",
-    completed:
-      "bg-[#ECEEE8] text-[#46514C] dark:bg-muted dark:text-muted-foreground",
-    customer:
-      "bg-[#ECEEE8] text-[#46514C] dark:bg-muted dark:text-muted-foreground",
+      "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-emerald-500/30",
+    confirmed:
+      "bg-sky-500/15 text-sky-600 dark:text-sky-400 border-sky-500/30",
     pending:
-      "bg-[#FBF0D5] text-[#8A5A0B] dark:bg-amber-950/60 dark:text-amber-300",
+      "bg-amber-500/15 text-amber-600 dark:text-amber-400 border-amber-500/30",
     review:
-      "bg-[#FBF0D5] text-[#8A5A0B] dark:bg-amber-950/60 dark:text-amber-300",
+      "bg-amber-500/15 text-amber-600 dark:text-amber-400 border-amber-500/30",
+    owner:
+      "bg-amber-500/15 text-amber-600 dark:text-amber-400 border-amber-500/30",
     rejected:
-      "bg-[#FBE3E0] text-[#A52A1D] dark:bg-red-950/60 dark:text-red-300",
+      "bg-rose-500/15 text-rose-600 dark:text-rose-400 border-rose-500/30",
     cancelled:
-      "bg-[#FBE3E0] text-[#A52A1D] dark:bg-red-950/60 dark:text-red-300",
+      "bg-rose-500/15 text-rose-600 dark:text-rose-400 border-rose-500/30",
     failed:
-      "bg-[#FBE3E0] text-[#A52A1D] dark:bg-red-950/60 dark:text-red-300",
-    admin: "bg-[#C8F03C] text-[#0F1E18]",
-    featured: "bg-[#C8F03C] text-[#0F1E18]",
+      "bg-rose-500/15 text-rose-600 dark:text-rose-400 border-rose-500/30",
+    completed:
+      "bg-slate-500/15 text-slate-600 dark:text-slate-300 border-slate-500/30",
+    customer:
+      "bg-slate-500/15 text-slate-600 dark:text-slate-300 border-slate-500/30",
+    admin:
+      "bg-blue-500/15 text-blue-600 dark:text-blue-400 border-blue-500/30",
+    featured:
+      "bg-amber-400 text-slate-950 border-amber-500/30",
   };
 
   const styleClass =
-    styles[s] || "bg-[#ECEEE8] text-[#46514C] dark:bg-muted dark:text-muted-foreground";
+    styles[s] ||
+    "bg-slate-500/15 text-slate-600 dark:text-slate-300 border-slate-500/30";
 
   return (
     <span
-      className={`inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold capitalize ${styleClass}`}
+      className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold border capitalize ${styleClass}`}
     >
       {s}
     </span>

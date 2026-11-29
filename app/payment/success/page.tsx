@@ -5,9 +5,10 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { api } from "@/lib/api";
 import Loader from "@/components/Loader";
+import InvoiceModal from "@/components/dashboard/InvoiceModal";
 import { formatDate } from "@/lib/utils";
 import type { Booking } from "@/types";
-import { AlertTriangle, Check } from "lucide-react";
+import { AlertTriangle, CheckCircle2 } from "lucide-react";
 
 function PaymentSuccessContent() {
   const searchParams = useSearchParams();
@@ -16,6 +17,7 @@ function PaymentSuccessContent() {
   const [status, setStatus] = useState<"loading" | "success" | "error">("loading");
   const [booking, setBooking] = useState<Booking | null>(null);
   const [errorMessage, setErrorMessage] = useState("");
+  const [invoiceOpen, setInvoiceOpen] = useState(false);
   const confirmedRef = useRef(false);
 
   useEffect(() => {
@@ -55,15 +57,15 @@ function PaymentSuccessContent() {
 
   if (status === "error") {
     return (
-      <div className="max-w-md mx-auto px-4 py-20 text-center space-y-6">
-        <div className="w-16 h-16 rounded-full bg-[#FBE3E0] text-[#A52A1D] flex items-center justify-center mx-auto">
+      <div className="max-w-md mx-auto px-4 py-20 text-center space-y-5">
+        <div className="w-16 h-16 rounded-full bg-rose-500/15 text-rose-500 flex items-center justify-center mx-auto">
           <AlertTriangle className="w-8 h-8" />
         </div>
         <div className="space-y-2">
-          <h1 className="font-heading text-2xl font-bold text-foreground">
-            Payment verification notice
+          <h1 className="text-2xl font-extrabold text-foreground">
+            Payment Verification Notice
           </h1>
-          <p className="text-sm text-muted-foreground leading-relaxed">
+          <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
             {errorMessage ||
               "We were unable to complete automated payment verification."}
           </p>
@@ -71,15 +73,15 @@ function PaymentSuccessContent() {
         <div className="flex flex-col sm:flex-row gap-3 justify-center pt-2">
           <Link
             href="/equipment"
-            className="px-6 py-3 rounded-full bg-primary text-primary-foreground font-semibold text-sm"
+            className="px-5 py-2.5 rounded-xl bg-primary text-primary-foreground font-bold text-xs"
           >
-            Explore equipment
+            Explore Catalog
           </Link>
           <Link
             href="/dashboard/customer"
-            className="px-6 py-3 rounded-full border border-border bg-card text-foreground font-semibold text-sm"
+            className="px-5 py-2.5 rounded-xl border border-border bg-secondary text-foreground font-semibold text-xs"
           >
-            Check dashboard
+            Check Dashboard
           </Link>
         </div>
       </div>
@@ -87,68 +89,73 @@ function PaymentSuccessContent() {
   }
 
   return (
-    <div className="max-w-[540px] mx-auto px-4 py-12 md:py-20">
-      <div className="rounded-[32px] bg-card border border-border p-8 sm:p-10 space-y-7 text-center">
-        {/* Signal Lime Check Circle */}
-        <div className="w-[120px] h-[120px] sm:w-[140px] sm:h-[140px] rounded-full bg-[#C8F03C] text-[#0F1E18] flex items-center justify-center mx-auto">
-          <Check className="w-16 h-16 stroke-[3]" />
+    <div className="p-6 sm:p-10 flex justify-center">
+      <div className="bg-card border border-border rounded-2xl p-8 max-w-lg w-full text-center space-y-5 shadow-sm">
+        <div className="w-16 h-16 rounded-full bg-emerald-500/15 text-emerald-500 flex items-center justify-center mx-auto">
+          <CheckCircle2 className="w-9 h-9" />
         </div>
 
-        <div className="space-y-2">
-          <h1 className="font-heading text-[32px] font-bold tracking-tight text-foreground">
-            Payment successful
+        <div>
+          <h1 className="text-2xl font-extrabold text-foreground">
+            Escrow Payment Confirmed
           </h1>
-          <p className="text-sm text-muted-foreground">
-            Your rental is confirmed. A receipt is on its way.
+          <p className="text-xs text-muted-foreground mt-1">
+            Stripe checkout succeeded. Funds are held securely until verified
+            equipment handoff.
           </p>
         </div>
 
         {booking && (
-          <>
-            <div className="text-left divide-y divide-border text-sm">
-              <div className="flex items-center justify-between py-3">
-                <span className="text-muted-foreground">Equipment</span>
-                <span className="font-semibold text-foreground text-right">
-                  {booking.equipmentName}
-                </span>
-              </div>
-              <div className="flex items-center justify-between py-3">
-                <span className="text-muted-foreground">Rental window</span>
-                <span className="font-semibold text-foreground text-right">
-                  {formatDate(booking.startDate, { month: "short", day: "numeric" })} →{" "}
-                  {formatDate(booking.endDate, { month: "short", day: "numeric" })}
-                </span>
-              </div>
-              <div className="flex items-center justify-between py-3">
-                <span className="text-muted-foreground">Units</span>
-                <span className="font-semibold text-foreground">{booking.quantity}</span>
-              </div>
-              <div className="flex items-center justify-between py-3">
-                <span className="text-muted-foreground">Session</span>
-                <span className="font-mono font-semibold text-foreground truncate max-w-[200px]">
-                  {booking.sessionId || booking._id}
-                </span>
-              </div>
+          <div className="bg-secondary border border-border rounded-xl p-4 text-left space-y-2 text-xs font-mono-num">
+            <div className="flex justify-between gap-3">
+              <span className="text-muted-foreground">Reference</span>
+              <strong className="text-foreground">
+                RNT-{booking._id.slice(-6).toUpperCase()}
+              </strong>
             </div>
-
-            <div className="rounded-[16px] bg-background p-5 flex items-center justify-between">
-              <span className="text-sm font-medium text-muted-foreground">
-                Total paid (USD)
-              </span>
-              <span className="font-heading text-[26px] font-bold text-primary">
-                ${Number(booking.totalAmount || 0).toFixed(2)}
-              </span>
+            <div className="flex justify-between gap-3">
+              <span className="text-muted-foreground">Equipment</span>
+              <strong className="text-foreground text-right">
+                {booking.equipmentName}
+              </strong>
             </div>
-          </>
+            <div className="flex justify-between gap-3">
+              <span className="text-muted-foreground">Dates</span>
+              <strong className="text-foreground">
+                {formatDate(booking.startDate)} – {formatDate(booking.endDate)}
+              </strong>
+            </div>
+            <div className="flex justify-between gap-3">
+              <span className="text-muted-foreground">Total Paid</span>
+              <strong className="text-emerald-600 dark:text-emerald-400">
+                ${Number(booking.totalAmount || 0).toFixed(2)} USD
+              </strong>
+            </div>
+          </div>
         )}
 
-        <Link
-          href="/dashboard/customer"
-          className="w-full h-[52px] rounded-full bg-primary text-primary-foreground text-[15px] font-semibold flex items-center justify-center hover:opacity-90 transition-opacity"
-        >
-          View in My Rentals
-        </Link>
+        <div className="flex gap-3">
+          <Link
+            href="/dashboard/customer"
+            className="flex-1 py-2.5 rounded-xl bg-primary text-primary-foreground text-xs font-bold flex items-center justify-center hover:opacity-90"
+          >
+            View My Rentals
+          </Link>
+          {booking && (
+            <button
+              type="button"
+              onClick={() => setInvoiceOpen(true)}
+              className="flex-1 py-2.5 rounded-xl bg-secondary border border-border text-xs font-semibold text-foreground hover:bg-muted cursor-pointer"
+            >
+              View Invoice
+            </button>
+          )}
+        </div>
       </div>
+
+      {invoiceOpen && booking && (
+        <InvoiceModal booking={booking} onClose={() => setInvoiceOpen(false)} />
+      )}
     </div>
   );
 }

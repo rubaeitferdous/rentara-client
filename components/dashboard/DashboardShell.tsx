@@ -8,16 +8,21 @@ import { clearTokenCache } from "@/lib/api";
 import ThemeToggle from "@/components/ThemeToggle";
 import type { Role } from "@/types";
 import {
-  LayoutDashboard,
-  CalendarDays,
+  BarChart3,
+  Receipt,
   Heart,
   PlusCircle,
-  Package,
-  Layers,
+  Wrench,
+  ClipboardList,
+  ShieldCheck,
   Users,
-  User,
+  CheckSquare,
+  Globe,
+  UserCog,
   Menu,
   X,
+  LogOut,
+  ArrowUpRight,
 } from "lucide-react";
 
 interface MenuItem {
@@ -28,24 +33,30 @@ interface MenuItem {
 
 const DASHBOARD_MENUS: Record<Role, MenuItem[]> = {
   customer: [
-    { href: "/dashboard/customer/my-rentals", label: "My Rentals", icon: CalendarDays },
+    { href: "/dashboard/customer/my-rentals", label: "My Rentals", icon: Receipt },
     { href: "/dashboard/customer/favorites", label: "Saved Favorites", icon: Heart },
-    { href: "/dashboard/profile", label: "My Profile", icon: User },
+    { href: "/dashboard/profile", label: "Profile Settings", icon: UserCog },
   ],
   owner: [
-    { href: "/dashboard/owner", label: "Earnings Analytics", icon: LayoutDashboard },
+    { href: "/dashboard/owner", label: "Overview", icon: BarChart3 },
+    { href: "/dashboard/owner/my-equipment", label: "My Equipment", icon: Wrench },
     { href: "/dashboard/owner/add-equipment", label: "Add Equipment", icon: PlusCircle },
-    { href: "/dashboard/owner/my-equipment", label: "My Equipment", icon: Package },
-    { href: "/dashboard/owner/my-equipment-rental", label: "Rental Orders", icon: Layers },
-    { href: "/dashboard/profile", label: "My Profile", icon: User },
+    { href: "/dashboard/owner/my-equipment-rental", label: "Rental Orders", icon: ClipboardList },
+    { href: "/dashboard/profile", label: "Profile Settings", icon: UserCog },
   ],
   admin: [
-    { href: "/dashboard/admin", label: "Platform Overview", icon: LayoutDashboard },
-    { href: "/dashboard/admin/users", label: "Manage Users", icon: Users },
-    { href: "/dashboard/admin/equipment", label: "All Equipment", icon: Package },
-    { href: "/dashboard/admin/rentals", label: "Global Ledger", icon: Layers },
-    { href: "/dashboard/profile", label: "My Profile", icon: User },
+    { href: "/dashboard/admin", label: "System Overview", icon: ShieldCheck },
+    { href: "/dashboard/admin/users", label: "User Governance", icon: Users },
+    { href: "/dashboard/admin/equipment", label: "Catalog Moderation", icon: CheckSquare },
+    { href: "/dashboard/admin/rentals", label: "Global Rentals", icon: Globe },
+    { href: "/dashboard/profile", label: "Profile Settings", icon: UserCog },
   ],
+};
+
+const ROLE_BADGES: Record<Role, string> = {
+  customer: "CUSTOMER PORTAL",
+  owner: "OWNER FLEET PORTAL",
+  admin: "ADMIN GOVERNANCE",
 };
 
 interface DashboardShellProps {
@@ -55,15 +66,25 @@ interface DashboardShellProps {
     email: string;
     image?: string;
   };
+  title?: string;
+  subtitle?: string;
   children: React.ReactNode;
 }
 
-export default function DashboardShell({ role, user, children }: DashboardShellProps) {
+export default function DashboardShell({
+  role,
+  user,
+  title,
+  subtitle,
+  children,
+}: DashboardShellProps) {
   const pathname = usePathname();
   const router = useRouter();
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
+  const [avatarFailed, setAvatarFailed] = useState(false);
 
   const menuItems = DASHBOARD_MENUS[role] || DASHBOARD_MENUS.customer;
+  const roleBadge = ROLE_BADGES[role] || ROLE_BADGES.customer;
 
   const handleLogout = async () => {
     try {
@@ -85,47 +106,27 @@ export default function DashboardShell({ role, user, children }: DashboardShellP
 
   const renderSidebarBody = (onNavigate?: () => void) => (
     <>
-      <div className="space-y-6">
+      <div className="space-y-4">
         {/* Brand */}
-        <Link
-          href="/"
-          onClick={onNavigate}
-          className="flex items-start gap-2.5 px-1 group"
-        >
-          <div className="w-8 h-8 rounded-[10px] bg-[#C8F03C] text-[#0F1E18] flex items-center justify-center font-heading font-bold text-lg shrink-0">
-            R
-          </div>
-          <div className="leading-tight">
-            <span className="font-heading font-bold text-[22px] tracking-tight text-white block">
-              Rentara
+        <div>
+          <Link
+            href="/"
+            onClick={onNavigate}
+            className="flex items-center gap-2 font-extrabold text-sm tracking-wide text-white mb-3"
+          >
+            <span className="w-7 h-7 rounded-lg bg-blue-600 flex items-center justify-center text-white font-extrabold shrink-0">
+              R
             </span>
-            <span className="text-[10px] font-bold uppercase tracking-wider text-[#7F918A] block mt-0.5">
-              {role} Console
-            </span>
-          </div>
-        </Link>
+            <span>RENTARA</span>
+          </Link>
 
-        {/* User Profile Mini Card */}
-        <div className="p-3 rounded-[16px] bg-white/[0.06] flex items-center gap-3">
-          <div className="w-10 h-10 rounded-full overflow-hidden bg-[#C8F03C] text-[#0F1E18] flex items-center justify-center font-heading font-bold text-base shrink-0">
-            {user.image ? (
-              <img
-                src={user.image}
-                alt={user.name}
-                className="w-full h-full object-cover"
-              />
-            ) : (
-              user.name?.charAt(0).toUpperCase() || "R"
-            )}
-          </div>
-          <div className="min-w-0 flex-1">
-            <p className="text-sm font-semibold text-white truncate">{user.name}</p>
-            <p className="text-xs text-[#9FB0A8] capitalize">{role}</p>
+          <div className="inline-block text-[10px] font-mono-num font-bold px-2 py-0.5 rounded bg-slate-800 text-amber-400 tracking-wider">
+            {roleBadge}
           </div>
         </div>
 
         {/* Navigation Links */}
-        <nav className="space-y-1.5">
+        <nav className="space-y-1 pt-1">
           {menuItems.map((item) => {
             const Icon = item.icon;
             const active = isActive(item.href);
@@ -135,15 +136,15 @@ export default function DashboardShell({ role, user, children }: DashboardShellP
                 key={item.href}
                 href={item.href}
                 onClick={onNavigate}
-                className={`flex items-center gap-3 px-4 py-2.5 rounded-[12px] text-sm transition-colors ${
+                className={`px-3 py-2.5 rounded-lg text-xs font-medium flex items-center gap-2.5 whitespace-nowrap transition-colors ${
                   active
-                    ? "bg-[#C8F03C] text-[#0F1E18] font-semibold"
-                    : "text-[#C9D3CE] font-medium hover:bg-[#1A2D25] hover:text-white"
+                    ? "bg-slate-800 text-white border-l-2 border-amber-400 font-semibold"
+                    : "text-slate-400 hover:text-white hover:bg-slate-800/50"
                 }`}
               >
                 <Icon
-                  className={`w-4 h-4 shrink-0 ${
-                    active ? "text-[#0F1E18]" : "text-[#7F918A]"
+                  className={`w-3.5 h-3.5 shrink-0 ${
+                    active ? "text-amber-400" : "text-slate-400"
                   }`}
                 />
                 <span>{item.label}</span>
@@ -153,83 +154,130 @@ export default function DashboardShell({ role, user, children }: DashboardShellP
         </nav>
       </div>
 
-      {/* Bottom Links */}
-      <div className="space-y-3 pt-6 px-3">
-        <div className="flex items-center justify-between">
+      {/* Bottom User & Quick Actions */}
+      <div className="pt-4 border-t border-slate-800 mt-6 space-y-3">
+        <div className="flex items-center gap-2.5">
+          <div className="w-8 h-8 rounded-lg overflow-hidden bg-slate-800 border border-slate-700 text-amber-400 flex items-center justify-center font-bold text-xs shrink-0">
+            {user.image && !avatarFailed ? (
+              <img
+                src={user.image}
+                alt={user.name}
+                onError={() => setAvatarFailed(true)}
+                className="w-full h-full object-cover"
+              />
+            ) : (
+              user.name?.charAt(0).toUpperCase() || "R"
+            )}
+          </div>
+          <div className="min-w-0 flex-1">
+            <div className="text-xs font-semibold text-slate-100 truncate">
+              {user.name}
+            </div>
+            <div className="text-[11px] font-mono-num text-slate-400 truncate">
+              {user.email}
+            </div>
+          </div>
+        </div>
+
+        <div className="flex items-center justify-between pt-1">
           <Link
             href="/"
             onClick={onNavigate}
-            className="text-[13px] font-medium text-[#9FB0A8] hover:text-white transition-colors"
+            className="text-xs font-medium text-slate-400 hover:text-white transition-colors"
           >
-            Back to site
+            ← Back to Site
           </Link>
-          <ThemeToggle />
+          <button
+            type="button"
+            onClick={() => {
+              onNavigate?.();
+              handleLogout();
+            }}
+            className="inline-flex items-center gap-1 text-xs font-medium text-rose-400 hover:text-rose-300 transition-colors cursor-pointer"
+          >
+            <LogOut className="w-3.5 h-3.5" />
+            Sign Out
+          </button>
         </div>
-        <button
-          type="button"
-          onClick={() => {
-            onNavigate?.();
-            handleLogout();
-          }}
-          className="block text-[13px] font-medium text-[#E8907F] hover:text-red-300 transition-colors cursor-pointer"
-        >
-          Log out
-        </button>
       </div>
     </>
   );
 
   return (
-    <div className="min-h-screen bg-background flex flex-col lg:flex-row">
-      {/* Fixed Deep Forest Desktop Sidebar */}
-      <aside className="hidden lg:flex w-[260px] flex-col justify-between bg-[#0F1E18] text-white p-5 shrink-0 fixed inset-y-0 left-0 z-30">
+    <div className="min-h-screen bg-background flex flex-col md:flex-row">
+      {/* Fixed Obsidian Desktop Sidebar */}
+      <aside className="hidden md:flex w-56 flex-col justify-between bg-[#090D16] text-slate-100 p-4 border-r border-slate-800 shrink-0 fixed inset-y-0 left-0 z-30">
         {renderSidebarBody()}
       </aside>
 
       {/* Main Content Area */}
-      <div className="flex-1 lg:ml-[260px] flex flex-col min-h-screen">
-        {/* Mobile Header Bar */}
-        <header className="sticky top-0 z-20 h-16 border-b border-border bg-background/95 backdrop-blur-md px-4 flex items-center justify-between lg:hidden">
-          <div className="flex items-center gap-3">
+      <div className="flex-1 md:ml-56 flex flex-col min-h-screen min-w-0">
+        {/* Top Utility & Context Header */}
+        <header className="sticky top-0 z-20 bg-card/95 backdrop-blur-md border-b border-border px-4 sm:px-6 lg:px-8 py-3.5 flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-3 min-w-0">
             <button
               type="button"
               onClick={() => setMobileSidebarOpen(true)}
-              className="w-10 h-10 rounded-full border border-border bg-card flex items-center justify-center text-foreground"
+              className="w-9 h-9 rounded-lg border border-border bg-muted text-foreground flex items-center justify-center md:hidden shrink-0 cursor-pointer"
               aria-label="Open sidebar"
             >
-              <Menu className="w-5 h-5" />
+              <Menu className="w-4 h-4" />
             </button>
-            <Link href="/" className="flex items-center gap-2">
-              <div className="w-7 h-7 rounded-[8px] bg-[#C8F03C] text-[#0F1E18] flex items-center justify-center font-heading font-bold text-sm">
-                R
-              </div>
-              <span className="font-heading font-bold text-lg text-foreground">
-                Rentara
-              </span>
-            </Link>
+            <div className="min-w-0">
+              {title ? (
+                <>
+                  <h1 className="text-base sm:text-lg font-extrabold tracking-tight text-foreground truncate">
+                    {title}
+                  </h1>
+                  {subtitle && (
+                    <p className="text-xs text-muted-foreground truncate">
+                      {subtitle}
+                    </p>
+                  )}
+                </>
+              ) : (
+                <div className="flex items-center gap-2 md:hidden">
+                  <span className="w-6 h-6 rounded-md bg-blue-600 text-white font-extrabold text-xs flex items-center justify-center">
+                    R
+                  </span>
+                  <span className="font-extrabold text-sm tracking-wide text-foreground">
+                    RENTARA
+                  </span>
+                </div>
+              )}
+            </div>
           </div>
 
-          <ThemeToggle />
+          <div className="flex items-center gap-2.5">
+            <ThemeToggle />
+            <Link
+              href="/equipment"
+              className="px-3 py-1.5 rounded-lg bg-muted border border-border text-xs font-semibold text-foreground hover:bg-border/60 transition-colors inline-flex items-center gap-1.5"
+            >
+              <span>Browse Catalog</span>
+              <ArrowUpRight className="w-3.5 h-3.5 text-muted-foreground" />
+            </Link>
+          </div>
         </header>
 
         {/* Page Content */}
-        <main className="flex-1 p-5 sm:p-8 lg:px-9 lg:py-10 max-w-[1180px] w-full mx-auto">
+        <main className="flex-1 p-5 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto space-y-6">
           {children}
         </main>
       </div>
 
       {/* Mobile Slide-Over Sidebar */}
       {mobileSidebarOpen && (
-        <div className="fixed inset-0 z-50 flex lg:hidden">
+        <div className="fixed inset-0 z-50 flex md:hidden">
           <div
-            className="fixed inset-0 bg-[#0A120E]/75 backdrop-blur-xs"
+            className="fixed inset-0 bg-[#090D16]/75 backdrop-blur-xs"
             onClick={() => setMobileSidebarOpen(false)}
           />
-          <aside className="relative w-[260px] max-w-[82vw] bg-[#0F1E18] text-white p-5 flex flex-col justify-between z-10">
+          <aside className="relative w-64 max-w-[82vw] bg-[#090D16] text-slate-100 p-4 border-r border-slate-800 flex flex-col justify-between z-10">
             <button
               type="button"
               onClick={() => setMobileSidebarOpen(false)}
-              className="absolute top-4 right-4 w-8 h-8 rounded-full bg-white/10 text-white flex items-center justify-center"
+              className="absolute top-3.5 right-3.5 w-8 h-8 rounded-lg bg-slate-800 text-slate-200 flex items-center justify-center cursor-pointer"
               aria-label="Close sidebar"
             >
               <X className="w-4 h-4" />

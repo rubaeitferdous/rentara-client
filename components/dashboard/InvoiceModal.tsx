@@ -3,7 +3,7 @@
 import type { Booking } from "@/types";
 import StatusBadge from "./StatusBadge";
 import { formatDate, calculateRentalDays } from "@/lib/utils";
-import { X, CheckCircle2 } from "lucide-react";
+import { X, ShieldCheck, Printer } from "lucide-react";
 
 interface InvoiceModalProps {
   booking: Booking | null;
@@ -28,7 +28,7 @@ export default function InvoiceModal({ booking, onClose }: InvoiceModalProps) {
   });
 
   const rentalDays = calculateRentalDays(booking.startDate, booking.endDate);
-  const invoiceCode = booking._id.slice(-4).toUpperCase();
+  const invoiceCode = `RNT-${booking._id.slice(-4).toUpperCase()}`;
 
   const handlePrint = () => {
     window.print();
@@ -38,117 +38,140 @@ export default function InvoiceModal({ booking, onClose }: InvoiceModalProps) {
     <div
       role="dialog"
       aria-modal="true"
-      aria-label="Rental confirmation receipt"
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#0A120E]/80 backdrop-blur-xs print:p-0 print:bg-white"
+      aria-label="Stripe Escrow Invoice"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#090D16]/75 backdrop-blur-sm print:p-0 print:bg-white"
     >
-      <div className="relative w-full max-w-[500px] bg-card border border-border rounded-[28px] shadow-2xl overflow-hidden flex flex-col max-h-[90vh] print:max-h-none print:shadow-none print:border-none print:w-full">
-        <div className="p-7 sm:p-9 overflow-y-auto space-y-6 text-foreground">
-          {/* Header */}
-          <div className="flex items-start justify-between gap-4">
-            <div className="space-y-1">
-              <h2 className="font-heading text-[24px] sm:text-[26px] font-bold text-foreground leading-tight">
-                Rental confirmation receipt
+      <div className="relative w-full max-w-lg bg-card border border-border rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh] print:max-h-none print:shadow-none print:border-none print:w-full">
+        {/* Top Bar */}
+        <div className="px-6 py-4 bg-muted border-b border-border flex items-center justify-between gap-4">
+          <div className="flex items-center gap-2.5">
+            <span className="w-7 h-7 rounded-lg bg-blue-600 text-white font-extrabold text-xs flex items-center justify-center">
+              R
+            </span>
+            <div>
+              <h2 className="text-sm font-extrabold text-foreground">
+                Rentara Escrow Invoice
               </h2>
-              <p className="text-[13px] text-muted-foreground">
-                {booking.equipmentName}
+              <p className="text-[11px] font-mono-num text-muted-foreground">
+                {invoiceCode} · {bookedDate}
               </p>
             </div>
-
-            <button
-              type="button"
-              onClick={onClose}
-              className="w-9 h-9 rounded-full bg-muted text-foreground flex items-center justify-center hover:bg-border transition-colors cursor-pointer shrink-0 print:hidden"
-              aria-label="Close invoice"
-            >
-              <X className="w-4 h-4" />
-            </button>
           </div>
 
-          {/* Invoice Reference & Status */}
+          <button
+            type="button"
+            onClick={onClose}
+            className="w-8 h-8 rounded-lg bg-card border border-border text-muted-foreground hover:text-foreground flex items-center justify-center transition-colors cursor-pointer shrink-0 print:hidden"
+            aria-label="Close invoice"
+          >
+            <X className="w-4 h-4" />
+          </button>
+        </div>
+
+        <div className="p-6 overflow-y-auto space-y-5 text-foreground">
+          {/* Status & Asset Summary */}
           <div className="flex items-center justify-between gap-3 pb-4 border-b border-border">
-            <p className="text-[13px] font-medium text-muted-foreground">
-              Invoice #{invoiceCode} · {bookedDate}
-            </p>
+            <div className="min-w-0">
+              <p className="text-xs font-bold text-foreground truncate">
+                {booking.equipmentName}
+              </p>
+              <p className="text-[11px] font-mono-num text-muted-foreground mt-0.5">
+                REF #{booking._id.slice(-8).toUpperCase()}
+              </p>
+            </div>
             <StatusBadge status={booking.paymentStatus} />
           </div>
 
           {/* Parties Mini Row */}
           <div className="grid grid-cols-2 gap-4 text-xs">
-            <div>
-              <span className="block text-[10px] font-bold uppercase tracking-wider text-muted-foreground mb-0.5">
+            <div className="p-3 rounded-xl bg-muted border border-border">
+              <span className="block text-[10px] font-bold uppercase tracking-wider text-muted-foreground mb-1">
                 Renter
               </span>
-              <p className="font-semibold text-foreground">{booking.customerName}</p>
-              <p className="text-muted-foreground truncate">{booking.customerEmail}</p>
+              <p className="font-semibold text-foreground truncate">
+                {booking.customerName}
+              </p>
+              <p className="text-muted-foreground font-mono-num text-[11px] truncate">
+                {booking.customerEmail}
+              </p>
             </div>
-            <div>
-              <span className="block text-[10px] font-bold uppercase tracking-wider text-muted-foreground mb-0.5">
-                Owner
+            <div className="p-3 rounded-xl bg-muted border border-border">
+              <span className="block text-[10px] font-bold uppercase tracking-wider text-muted-foreground mb-1">
+                Equipment Owner
               </span>
-              <p className="font-semibold text-foreground">
+              <p className="font-semibold text-foreground truncate">
                 {booking.ownerName || "Equipment Owner"}
               </p>
-              <p className="text-muted-foreground truncate">{booking.ownerEmail}</p>
+              <p className="text-muted-foreground font-mono-num text-[11px] truncate">
+                {booking.ownerEmail || "owner@rentara.io"}
+              </p>
             </div>
           </div>
 
           {/* Itemized Line */}
-          <div className="space-y-3 border-b border-border pb-5">
-            <div className="grid grid-cols-[1.5fr_1fr_0.5fr_0.7fr] gap-2 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
-              <span>Equipment</span>
+          <div className="space-y-2.5 border-b border-border pb-4">
+            <div className="grid grid-cols-[1.5fr_1fr_0.4fr_0.7fr] gap-2 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+              <span>Asset</span>
               <span>Window</span>
               <span>Qty</span>
               <span className="text-right">Total</span>
             </div>
-            <div className="grid grid-cols-[1.5fr_1fr_0.5fr_0.7fr] gap-2 text-sm items-center">
+            <div className="grid grid-cols-[1.5fr_1fr_0.4fr_0.7fr] gap-2 text-xs items-center">
               <span className="font-semibold text-foreground truncate">
                 {booking.equipmentName}
               </span>
-              <span className="text-foreground text-xs">
+              <span className="text-muted-foreground font-mono-num">
                 {start}–{end} ({rentalDays}d)
               </span>
-              <span className="text-foreground">{booking.quantity}</span>
-              <span className="font-semibold text-foreground text-right">
+              <span className="font-mono-num text-foreground">
+                ×{booking.quantity}
+              </span>
+              <span className="font-mono-num font-bold text-foreground text-right">
                 ${Number(booking.totalAmount).toFixed(2)}
               </span>
             </div>
           </div>
 
-          {/* Subtotal / Deposit */}
-          <div className="space-y-2.5 text-sm">
+          {/* Breakdown */}
+          <div className="space-y-2 text-xs">
             <div className="flex items-center justify-between">
               <span className="text-muted-foreground">Subtotal</span>
-              <span className="font-semibold text-foreground">
+              <span className="font-mono-num font-semibold text-foreground">
                 ${Number(booking.totalAmount).toFixed(2)}
               </span>
             </div>
             <div className="flex items-center justify-between">
-              <span className="text-muted-foreground">Security deposit</span>
-              <span className="font-semibold text-foreground">$0.00</span>
+              <span className="text-muted-foreground">Escrow Security Hold</span>
+              <span className="font-mono-num font-semibold text-foreground">
+                $0.00
+              </span>
             </div>
           </div>
 
-          {/* Total Paid Highlight Pill */}
-          <div className="rounded-[14px] bg-muted px-4 py-4 flex items-center justify-between">
-            <span className="text-[15px] font-bold text-foreground">Total paid</span>
-            <span className="font-heading text-[22px] font-bold text-primary">
+          {/* Total Paid Box */}
+          <div className="rounded-xl bg-muted border border-border px-4 py-3.5 flex items-center justify-between">
+            <span className="text-xs font-bold uppercase tracking-wider text-foreground">
+              Total Settled (USD)
+            </span>
+            <span className="text-xl font-extrabold font-mono-num text-primary">
               ${Number(booking.totalAmount).toFixed(2)}
             </span>
           </div>
 
           {/* Verification Note */}
-          <div className="flex items-center gap-2 text-[13px] font-medium text-[#1E6B3F] dark:text-emerald-400">
-            <CheckCircle2 className="w-4 h-4 shrink-0" />
-            <span>Payment verified via Stripe</span>
+          <div className="flex items-center gap-2 text-xs font-semibold text-emerald-600 dark:text-emerald-400">
+            <ShieldCheck className="w-4 h-4 shrink-0" />
+            <span>Payment verified via Stripe Escrow</span>
           </div>
 
-          {/* Print Pill Button */}
+          {/* Print Button */}
           <button
             type="button"
             onClick={handlePrint}
-            className="w-full h-12 rounded-full bg-primary text-primary-foreground text-sm font-semibold hover:opacity-90 transition-opacity cursor-pointer print:hidden"
+            className="w-full py-2.5 rounded-xl bg-primary text-primary-foreground text-xs font-bold hover:opacity-90 transition-opacity cursor-pointer inline-flex items-center justify-center gap-2 print:hidden"
           >
-            Print / Save PDF
+            <Printer className="w-4 h-4" />
+            Print Receipt
           </button>
         </div>
       </div>

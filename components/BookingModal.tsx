@@ -111,53 +111,52 @@ export default function BookingModal({
     <div
       role="dialog"
       aria-modal="true"
-      aria-label="Rental reservation"
+      aria-label="Stripe Escrow Checkout"
       className="fixed inset-0 z-50 flex items-center justify-center p-4 overflow-y-auto"
     >
-      {/* Backdrop */}
       <div
-        className="fixed inset-0 bg-[#0A120E]/80 backdrop-blur-xs transition-opacity"
+        className="fixed inset-0 bg-black/75 backdrop-blur-sm transition-opacity"
         onClick={onClose}
       />
 
-      {/* Modal Container */}
-      <div className="relative w-full max-w-[720px] bg-card border border-border p-6 sm:p-9 rounded-[28px] shadow-2xl my-8 z-10">
-        {/* Header */}
-        <div className="flex items-start justify-between gap-4 mb-6">
-          <div className="space-y-1">
-            <h2 className="font-heading text-[26px] font-bold text-foreground">
-              Rental reservation
-            </h2>
-            <p className="text-[13px] text-muted-foreground">
-              {equipment.name} · ${equipment.price} /{" "}
-              {equipment.rentalType.toLowerCase()} · {equipment.availableQuantity} available
-            </p>
-          </div>
-
+      <div className="relative w-full max-w-lg rounded-2xl bg-card border border-border text-foreground shadow-2xl overflow-hidden my-8 z-10 p-6 space-y-4">
+        <div className="flex items-center justify-between">
+          <h2 className="font-extrabold text-base text-foreground">
+            Stripe Escrow Checkout
+          </h2>
           <button
             type="button"
             onClick={onClose}
-            className="w-9 h-9 rounded-full bg-muted text-foreground flex items-center justify-center hover:bg-border transition-colors cursor-pointer shrink-0"
+            className="text-muted-foreground hover:text-foreground cursor-pointer p-1"
             aria-label="Close modal"
           >
             <X className="w-4 h-4" />
           </button>
         </div>
 
+        <div className="p-4 rounded-xl bg-secondary border border-border text-xs space-y-1">
+          <div className="font-bold text-sm text-foreground">{equipment.name}</div>
+          <div className="text-muted-foreground font-mono-num">
+            {diffDays} day{diffDays === 1 ? "" : "s"} · {quantity} unit
+            {quantity > 1 ? "s" : ""} · ${equipment.price}/
+            {equipment.rentalType.toLowerCase()}
+          </div>
+          <div className="font-mono-num text-base font-extrabold text-primary pt-1">
+            Total: ${totalAmount.toLocaleString(undefined, { minimumFractionDigits: 2 })} USD
+          </div>
+        </div>
+
         {validationError && (
-          <div className="mb-5 p-3.5 rounded-[12px] bg-[#FBE3E0] text-[#A52A1D] dark:bg-red-950/60 dark:text-red-300 text-xs font-medium flex items-center gap-2">
+          <div className="p-3 rounded-lg bg-rose-500/15 border border-rose-500/30 text-rose-600 dark:text-rose-400 text-xs font-medium flex items-center gap-2">
             <AlertCircle className="w-4 h-4 shrink-0" />
             <span>{validationError}</span>
           </div>
         )}
 
-        <form onSubmit={handleConfirmBooking} className="space-y-5">
-          {/* Dates */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div className="space-y-1.5">
-              <label className="block text-[13px] font-semibold text-foreground">
-                Start date *
-              </label>
+        <form onSubmit={handleConfirmBooking} className="space-y-3.5">
+          <div className="grid grid-cols-2 gap-3">
+            <div>
+              <label className="text-xs font-semibold block mb-1">Start Date *</label>
               <input
                 type="date"
                 required
@@ -167,31 +166,26 @@ export default function BookingModal({
                   setStartDate(e.target.value);
                   if (e.target.value > endDate) setEndDate(e.target.value);
                 }}
-                className="w-full h-11 px-3.5 rounded-[12px] border border-border bg-background text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-ring/30"
+                className="w-full px-3 py-2 rounded-lg bg-secondary border border-border text-xs font-mono-num text-foreground"
               />
             </div>
 
-            <div className="space-y-1.5">
-              <label className="block text-[13px] font-semibold text-foreground">
-                End date *
-              </label>
+            <div>
+              <label className="text-xs font-semibold block mb-1">End Date *</label>
               <input
                 type="date"
                 required
                 min={startDate || todayStr}
                 value={endDate}
                 onChange={(e) => setEndDate(e.target.value)}
-                className="w-full h-11 px-3.5 rounded-[12px] border border-border bg-background text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-ring/30"
+                className="w-full px-3 py-2 rounded-lg bg-secondary border border-border text-xs font-mono-num text-foreground"
               />
             </div>
           </div>
 
-          {/* Quantity & Phone */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div className="space-y-1.5">
-              <label className="block text-[13px] font-semibold text-foreground">
-                Units required *
-              </label>
+          <div className="grid grid-cols-2 gap-3">
+            <div>
+              <label className="text-xs font-semibold block mb-1">Units *</label>
               <input
                 type="number"
                 required
@@ -201,86 +195,62 @@ export default function BookingModal({
                 onChange={(e) =>
                   setQuantity(Math.max(1, parseInt(e.target.value, 10) || 1))
                 }
-                className="w-full h-11 px-3.5 rounded-[12px] border border-border bg-background text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-ring/30"
+                className="w-full px-3 py-2 rounded-lg bg-secondary border border-border text-xs font-mono-num text-foreground"
               />
             </div>
 
-            <div className="space-y-1.5">
-              <label className="block text-[13px] font-semibold text-foreground">
-                Contact phone *
-              </label>
+            <div>
+              <label className="text-xs font-semibold block mb-1">Contact Phone *</label>
               <input
                 type="tel"
                 required
                 value={contactNumber}
                 onChange={(e) => setContactNumber(e.target.value)}
                 placeholder="+880 1700-000000"
-                className="w-full h-11 px-3.5 rounded-[12px] border border-border bg-background text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring/30"
+                className="w-full px-3 py-2 rounded-lg bg-secondary border border-border text-xs font-mono-num text-foreground"
               />
             </div>
           </div>
 
-          {/* Delivery Address */}
-          <div className="space-y-1.5">
-            <label className="block text-[13px] font-semibold text-foreground">
-              Site delivery address *
+          <div>
+            <label className="text-xs font-semibold block mb-1">
+              Jobsite Delivery Address *
             </label>
             <input
               type="text"
               required
               value={deliveryAddress}
               onChange={(e) => setDeliveryAddress(e.target.value)}
-              placeholder="e.g. Plot 42, Block D, Bashundhara R/A, Dhaka"
-              className="w-full h-11 px-3.5 rounded-[12px] border border-border bg-background text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring/30"
+              placeholder="Plot 42, Block D, Bashundhara R/A, Dhaka"
+              className="w-full px-3 py-2 rounded-lg bg-secondary border border-border text-xs text-foreground"
             />
           </div>
 
-          {/* Notes */}
-          <div className="space-y-1.5">
-            <label className="block text-[13px] font-semibold text-foreground">
-              Special instructions (optional)
+          <div>
+            <label className="text-xs font-semibold block mb-1">
+              Operator / Logistics Notes (Optional)
             </label>
             <textarea
-              rows={3}
+              rows={2}
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
-              placeholder="Gate pass, site operator notes, delivery hours..."
-              className="w-full p-3.5 rounded-[12px] border border-border bg-background text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring/30"
+              placeholder="Gate pass instructions, delivery hours..."
+              className="w-full px-3 py-2 rounded-lg bg-secondary border border-border text-xs text-foreground"
             />
           </div>
 
-          {/* Summary Box */}
-          <div className="rounded-[16px] bg-muted p-5 space-y-2">
-            <div className="flex items-center justify-between text-sm">
-              <span className="text-muted-foreground">
-                {diffDays} {diffDays === 1 ? "day" : "days"} × {quantity} unit
-                {quantity > 1 ? "s" : ""}
-              </span>
-              <span className="font-semibold text-foreground">
-                ${totalAmount.toFixed(2)} + $0 deposit
-              </span>
-            </div>
-            <div className="flex items-center justify-between">
-              <span className="text-[15px] font-bold text-foreground">Total due</span>
-              <span className="font-heading text-[22px] font-bold text-primary">
-                ${totalAmount.toFixed(2)}
-              </span>
-            </div>
-          </div>
-
-          {/* Submit CTA */}
           <button
             type="submit"
             disabled={submitting || totalAmount <= 0}
-            className="w-full h-[54px] rounded-full bg-primary text-primary-foreground text-[15px] font-semibold hover:opacity-90 transition-opacity disabled:opacity-50 cursor-pointer flex items-center justify-center gap-2"
+            className="w-full py-3 rounded-xl bg-primary hover:opacity-90 text-primary-foreground text-xs font-bold transition-opacity disabled:opacity-50 cursor-pointer flex items-center justify-center gap-2"
           >
             {submitting ? (
               <>
                 <Loader2 className="w-4 h-4 animate-spin" />
-                <span>Preparing checkout...</span>
+                <span>Redirecting to Stripe...</span>
               </>
             ) : (
-              <span>Confirm &amp; pay with Stripe</span>
+              <span>Authorize Escrow Payment →</span>
             )}
           </button>
         </form>

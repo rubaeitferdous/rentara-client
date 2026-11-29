@@ -14,11 +14,11 @@ export default function Loader({
       <div className="relative">
         <div className="w-11 h-11 rounded-full border-[3px] border-primary/20 border-t-primary animate-spin" />
         <div className="absolute inset-0 flex items-center justify-center">
-          <div className="w-3.5 h-3.5 rounded-full bg-accent" />
+          <div className="w-3 h-3 rounded-full bg-amber-500" />
         </div>
       </div>
       {message && (
-        <p className="text-sm font-medium text-muted-foreground animate-pulse">
+        <p className="text-xs font-mono-num text-muted-foreground animate-pulse">
           {message}
         </p>
       )}

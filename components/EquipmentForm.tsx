@@ -7,7 +7,7 @@ import { api } from "@/lib/api";
 import { uploadImage } from "@/lib/imgbb";
 import { CATEGORY_NAMES, RENTAL_TYPES } from "@/lib/constants";
 import type { Equipment } from "@/types";
-import { Upload, Loader2 } from "lucide-react";
+import { Upload, Loader2, ShieldCheck } from "lucide-react";
 
 interface EquipmentFormProps {
   initial?: Equipment;
@@ -99,7 +99,7 @@ export default function EquipmentForm({ initial, redirectTo }: EquipmentFormProp
           method: "PATCH",
           body: JSON.stringify(payload),
         });
-        toast.success("Equipment updated. Re-submitted for review.");
+        toast.success("Equipment updated. Re-submitted for moderation review.");
       } else {
         await api("/equipment", {
           method: "POST",
@@ -124,32 +124,32 @@ export default function EquipmentForm({ initial, redirectTo }: EquipmentFormProp
   return (
     <form
       onSubmit={handleSubmit}
-      className="rounded-[24px] bg-card border border-border p-6 sm:p-8 space-y-6"
+      className="rounded-xl bg-card border border-border p-6 space-y-5 max-w-4xl"
     >
       {/* Row 1: Title & Category */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-        <div className="space-y-1.5">
-          <label className="block text-[13px] font-semibold text-foreground">
-            Equipment title *
+      <div className="grid sm:grid-cols-2 gap-4">
+        <div>
+          <label className="text-xs font-semibold block mb-1.5 text-foreground">
+            Equipment Title *
           </label>
           <input
             name="name"
             defaultValue={initial?.name || ""}
             required
-            placeholder="e.g. Caterpillar CAT 320 Hydraulic Excavator"
-            className="w-full h-12 px-4 rounded-[12px] border border-border bg-background text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring/30"
+            placeholder="e.g., Caterpillar CAT 320 Hydraulic Excavator"
+            className="w-full px-3 py-2.5 rounded-lg bg-muted border border-border text-xs text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring/40"
           />
         </div>
 
-        <div className="space-y-1.5">
-          <label className="block text-[13px] font-semibold text-foreground">
-            Category *
+        <div>
+          <label className="text-xs font-semibold block mb-1.5 text-foreground">
+            Sector Category *
           </label>
           <select
             name="category"
             defaultValue={initial?.category || CATEGORY_NAMES[0]}
             required
-            className="w-full h-12 px-4 rounded-[12px] border border-border bg-background text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-ring/30"
+            className="w-full px-3 py-2.5 rounded-lg bg-muted border border-border text-xs text-foreground focus:outline-none focus:ring-2 focus:ring-ring/40"
           >
             {CATEGORY_NAMES.map((cat) => (
               <option key={cat} value={cat}>
@@ -162,38 +162,38 @@ export default function EquipmentForm({ initial, redirectTo }: EquipmentFormProp
 
       {/* Row 2: Brand, Model, Condition, Location */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="space-y-1.5">
-          <label className="block text-[13px] font-semibold text-foreground">
+        <div>
+          <label className="text-xs font-semibold block mb-1.5 text-foreground">
             Brand
           </label>
           <input
             name="brand"
             defaultValue={initial?.brand || ""}
-            placeholder="e.g. Caterpillar"
-            className="w-full h-12 px-4 rounded-[12px] border border-border bg-background text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring/30"
+            placeholder="e.g., Caterpillar"
+            className="w-full px-3 py-2.5 rounded-lg bg-muted border border-border text-xs text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring/40"
           />
         </div>
 
-        <div className="space-y-1.5">
-          <label className="block text-[13px] font-semibold text-foreground">
+        <div>
+          <label className="text-xs font-semibold block mb-1.5 text-foreground">
             Model
           </label>
           <input
             name="model"
             defaultValue={initial?.model || ""}
-            placeholder="e.g. 320D3"
-            className="w-full h-12 px-4 rounded-[12px] border border-border bg-background text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring/30"
+            placeholder="e.g., 320D3"
+            className="w-full px-3 py-2.5 rounded-lg bg-muted border border-border text-xs font-mono-num text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring/40"
           />
         </div>
 
-        <div className="space-y-1.5">
-          <label className="block text-[13px] font-semibold text-foreground">
+        <div>
+          <label className="text-xs font-semibold block mb-1.5 text-foreground">
             Condition
           </label>
           <select
             name="condition"
             defaultValue={initial?.condition || "Excellent"}
-            className="w-full h-12 px-4 rounded-[12px] border border-border bg-background text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-ring/30"
+            className="w-full px-3 py-2.5 rounded-lg bg-muted border border-border text-xs text-foreground focus:outline-none focus:ring-2 focus:ring-ring/40"
           >
             <option value="Like New">Like New</option>
             <option value="Excellent">Excellent</option>
@@ -202,25 +202,25 @@ export default function EquipmentForm({ initial, redirectTo }: EquipmentFormProp
           </select>
         </div>
 
-        <div className="space-y-1.5">
-          <label className="block text-[13px] font-semibold text-foreground">
-            Location *
+        <div>
+          <label className="text-xs font-semibold block mb-1.5 text-foreground">
+            Depot / Location City *
           </label>
           <input
             name="location"
             defaultValue={initial?.location || ""}
             required
-            placeholder="e.g. Gulshan, Dhaka"
-            className="w-full h-12 px-4 rounded-[12px] border border-border bg-background text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring/30"
+            placeholder="e.g., Gulshan, Dhaka"
+            className="w-full px-3 py-2.5 rounded-lg bg-muted border border-border text-xs text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring/40"
           />
         </div>
       </div>
 
-      {/* Row 3: Price, Rental type, Quantity, Image upload / URL */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 items-end">
-        <div className="space-y-1.5">
-          <label className="block text-[13px] font-semibold text-foreground">
-            Price (USD) *
+      {/* Row 3: Price, Rental type, Quantity */}
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div>
+          <label className="text-xs font-semibold block mb-1.5 text-foreground">
+            Rate (USD) *
           </label>
           <input
             name="price"
@@ -229,19 +229,19 @@ export default function EquipmentForm({ initial, redirectTo }: EquipmentFormProp
             step="any"
             defaultValue={initial?.price || 150}
             required
-            className="w-full h-12 px-4 rounded-[12px] border border-border bg-background text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-ring/30"
+            className="w-full px-3 py-2.5 rounded-lg bg-muted border border-border text-xs font-mono-num text-foreground focus:outline-none focus:ring-2 focus:ring-ring/40"
           />
         </div>
 
-        <div className="space-y-1.5">
-          <label className="block text-[13px] font-semibold text-foreground">
-            Rental type
+        <div>
+          <label className="text-xs font-semibold block mb-1.5 text-foreground">
+            Billing Horizon
           </label>
           <select
             name="rentalType"
             defaultValue={initial?.rentalType || "Daily"}
             required
-            className="w-full h-12 px-4 rounded-[12px] border border-border bg-background text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-ring/30"
+            className="w-full px-3 py-2.5 rounded-lg bg-muted border border-border text-xs text-foreground focus:outline-none focus:ring-2 focus:ring-ring/40"
           >
             {RENTAL_TYPES.map((t) => (
               <option key={t} value={t}>
@@ -251,9 +251,9 @@ export default function EquipmentForm({ initial, redirectTo }: EquipmentFormProp
           </select>
         </div>
 
-        <div className="space-y-1.5">
-          <label className="block text-[13px] font-semibold text-foreground">
-            Available quantity
+        <div>
+          <label className="text-xs font-semibold block mb-1.5 text-foreground">
+            Available Units *
           </label>
           <input
             name="availableQuantity"
@@ -261,28 +261,35 @@ export default function EquipmentForm({ initial, redirectTo }: EquipmentFormProp
             min={1}
             defaultValue={initial?.availableQuantity || 1}
             required
-            className="w-full h-12 px-4 rounded-[12px] border border-border bg-background text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-ring/30"
+            className="w-full px-3 py-2.5 rounded-lg bg-muted border border-border text-xs font-mono-num text-foreground focus:outline-none focus:ring-2 focus:ring-ring/40"
           />
         </div>
-
-        <label className="h-12 px-4 rounded-[12px] bg-secondary border border-border hover:bg-muted text-primary text-sm font-semibold flex items-center justify-center gap-2 cursor-pointer transition-colors">
-          <Upload className="w-4 h-4 shrink-0" />
-          <span className="truncate">{file ? file.name : "Upload image"}</span>
-          <input
-            type="file"
-            accept="image/*"
-            onChange={handleFileChange}
-            className="hidden"
-          />
-        </label>
       </div>
 
-      {/* Optional Direct Image URL + Preview */}
-      <div className="grid grid-cols-1 md:grid-cols-[1fr_auto] gap-4 items-center">
-        <div className="space-y-1.5">
-          <label className="block text-[13px] font-semibold text-foreground">
-            Or direct image URL *
+      {/* ImgBB Cloud Upload Zone + Image URL */}
+      <div className="rounded-xl border-2 border-dashed border-border bg-muted/40 p-4 space-y-3">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <div className="text-xs font-bold text-foreground">
+              ImgBB Cloud Upload Zone
+            </div>
+            <p className="text-[11px] text-muted-foreground">
+              Upload a high-resolution asset photo or paste a direct image URL below.
+            </p>
+          </div>
+          <label className="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-lg r-primary-soft text-xs font-bold cursor-pointer hover:opacity-90 shrink-0">
+            <Upload className="w-3.5 h-3.5" />
+            <span>{file ? file.name : "Upload Photo"}</span>
+            <input
+              type="file"
+              accept="image/*"
+              onChange={handleFileChange}
+              className="hidden"
+            />
           </label>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-[1fr_auto] gap-3 items-center">
           <input
             type="url"
             value={imageUrl}
@@ -291,79 +298,88 @@ export default function EquipmentForm({ initial, redirectTo }: EquipmentFormProp
               setImageUrl(e.target.value);
               setPreviewUrl(e.target.value);
             }}
-            placeholder="https://..."
-            className="w-full h-12 px-4 rounded-[12px] border border-border bg-background text-sm text-foreground placeholder:text-muted-foreground disabled:opacity-50"
+            placeholder="https://... direct image URL *"
+            className="w-full px-3 py-2 rounded-lg bg-card border border-border text-xs text-foreground placeholder:text-muted-foreground disabled:opacity-50"
           />
-        </div>
 
-        {previewUrl && (
-          <div className="w-28 h-20 rounded-[12px] overflow-hidden border border-border bg-muted shrink-0">
-            <img
-              src={previewUrl}
-              alt="Equipment preview"
-              className="w-full h-full object-cover"
-            />
-          </div>
-        )}
+          {previewUrl && (
+            <div className="w-24 h-16 rounded-lg overflow-hidden border border-border bg-muted shrink-0">
+              <img
+                src={previewUrl}
+                alt="Equipment preview"
+                className="w-full h-full object-cover"
+              />
+            </div>
+          )}
+        </div>
       </div>
 
       {/* Description */}
-      <div className="space-y-1.5">
-        <label className="block text-[13px] font-semibold text-foreground">
-          Description
+      <div>
+        <label className="text-xs font-semibold block mb-1.5 text-foreground">
+          Technical Description *
         </label>
         <textarea
           name="description"
           rows={3}
           defaultValue={initial?.description || ""}
           required
-          placeholder="Specifications, servicing, attachments, capabilities..."
-          className="w-full p-4 rounded-[12px] border border-border bg-background text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring/30"
+          placeholder="Specifications, servicing logs, attachments, operating capabilities..."
+          className="w-full p-3 rounded-lg bg-muted border border-border text-xs text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring/40"
         />
       </div>
 
       {/* Terms & conditions */}
-      <div className="space-y-1.5">
-        <label className="block text-[13px] font-semibold text-foreground">
-          Terms &amp; conditions
+      <div>
+        <label className="text-xs font-semibold block mb-1.5 text-foreground">
+          Safety &amp; Rental Terms *
         </label>
         <textarea
           name="terms"
-          rows={3}
+          rows={2}
           defaultValue={
             initial?.terms ||
             "Security deposit required upon delivery. Return equipment clean and with equal fuel levels. Late returns are charged extra."
           }
           required
-          placeholder="Security deposit, operator qualifications, fuel, penalties..."
-          className="w-full p-4 rounded-[12px] border border-border bg-background text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring/30"
+          placeholder="Security deposit, operator qualifications, fuel policy..."
+          className="w-full p-3 rounded-lg bg-muted border border-border text-xs text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring/40"
         />
       </div>
 
-      {/* Action Buttons */}
-      <div className="flex flex-wrap items-center gap-4 pt-2">
-        <button
-          type="submit"
-          disabled={loading}
-          className="inline-flex items-center justify-center gap-2 px-9 h-[50px] rounded-full bg-primary text-primary-foreground text-[15px] font-semibold hover:opacity-90 transition-opacity disabled:opacity-50 cursor-pointer"
-        >
-          {loading ? (
-            <>
-              <Loader2 className="w-4 h-4 animate-spin" />
-              <span>{uploadingImage ? "Uploading..." : "Saving..."}</span>
-            </>
-          ) : (
-            <span>{initial ? "Update listing" : "Publish listing"}</span>
-          )}
-        </button>
+      {/* Submit Bar */}
+      <div className="flex flex-wrap items-center justify-between gap-4 pt-2 border-t border-border">
+        <div className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
+          <ShieldCheck className="w-3.5 h-3.5 text-emerald-500" />
+          <span>Listings go through Admin Moderation before going live.</span>
+        </div>
 
-        <button
-          type="button"
-          onClick={() => router.back()}
-          className="px-8 h-[50px] rounded-full border border-border bg-card hover:bg-muted text-foreground text-[15px] font-semibold transition-colors cursor-pointer"
-        >
-          Cancel
-        </button>
+        <div className="flex items-center gap-3">
+          <button
+            type="button"
+            onClick={() => router.back()}
+            className="px-4 py-2 rounded-xl border border-border bg-card hover:bg-muted text-foreground text-xs font-semibold transition-colors cursor-pointer"
+          >
+            Cancel
+          </button>
+
+          <button
+            type="submit"
+            disabled={loading}
+            className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-primary text-primary-foreground text-xs font-bold hover:opacity-90 transition-opacity disabled:opacity-50 cursor-pointer"
+          >
+            {loading ? (
+              <>
+                <Loader2 className="w-4 h-4 animate-spin" />
+                <span>{uploadingImage ? "Uploading..." : "Saving..."}</span>
+              </>
+            ) : (
+              <span>
+                {initial ? "Save Equipment Changes" : "Submit Listing for Moderation"}
+              </span>
+            )}
+          </button>
+        </div>
       </div>
     </form>
   );

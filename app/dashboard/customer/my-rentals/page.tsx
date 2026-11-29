@@ -2,18 +2,20 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import Image from "next/image";
 import Swal from "sweetalert2";
 import toast from "react-hot-toast";
 import { api } from "@/lib/api";
 import { useApi } from "@/hooks/useApi";
 import DataTable, { Column } from "@/components/dashboard/DataTable";
+import StatCard from "@/components/dashboard/StatCard";
 import StatusBadge from "@/components/dashboard/StatusBadge";
 import Pagination from "@/components/dashboard/Pagination";
 import InvoiceModal from "@/components/dashboard/InvoiceModal";
 import Loader from "@/components/Loader";
 import { formatDate } from "@/lib/utils";
+import { getCategoryFallbackImage } from "@/lib/constants";
 import type { Booking, Paged } from "@/types";
+import { Receipt, ShieldCheck, DollarSign, CheckCircle2, Plus } from "lucide-react";
 
 export default function MyRentalsPage() {
   const [page, setPage] = useState(1);
@@ -27,7 +29,18 @@ export default function MyRentalsPage() {
 
   const rawBookings = data?.items || [];
   const totalPages = data?.totalPages || 1;
+  const totalCount = data?.total ?? rawBookings.length;
   const todayStr = new Date().toISOString().slice(0, 10);
+
+  const confirmedCount = rawBookings.filter(
+    (b) => b.bookingStatus === "confirmed"
+  ).length;
+  const completedCount = rawBookings.filter(
+    (b) => b.bookingStatus === "completed"
+  ).length;
+  const pageSpent = rawBookings
+    .filter((b) => b.bookingStatus !== "cancelled")
+    .reduce((sum, b) => sum + Number(b.totalAmount || 0), 0);
 
   const bookings = rawBookings.filter((b) => {
     if (statusFilter === "all") return true;
@@ -49,8 +62,8 @@ export default function MyRentalsPage() {
       input: "text",
       inputPlaceholder: "Optional reason for cancellation...",
       showCancelButton: true,
-      confirmButtonColor: "#C0392B",
-      cancelButtonColor: "#5F6B66",
+      confirmButtonColor: "#E11D48",
+      cancelButtonColor: "#475569",
       confirmButtonText: "Yes, cancel booking",
       cancelButtonText: "Keep active",
       background: "var(--card)",
@@ -76,33 +89,38 @@ export default function MyRentalsPage() {
 
   const columns: Column<Booking>[] = [
     {
+      header: "Order ID",
+      render: (b) => (
+        <span className="font-mono-num font-bold text-foreground whitespace-nowrap">
+          RNT-{b._id.slice(-4).toUpperCase()}
+        </span>
+      ),
+    },
+    {
       header: "Equipment",
       render: (b) => (
-        <div className="flex items-center gap-3">
-          <div className="relative w-11 h-11 rounded-[10px] overflow-hidden bg-muted shrink-0">
-            {b.equipmentImage ? (
-              <Image
-                src={b.equipmentImage}
-                alt={b.equipmentName}
-                fill
-                className="object-cover"
-                sizes="44px"
-                unoptimized
-              />
-            ) : (
-              <div className="w-full h-full flex items-center justify-center bg-[#2F6B52] text-white text-xs font-bold">
-                {b.equipmentName.charAt(0)}
-              </div>
-            )}
+        <div className="flex items-center gap-3 min-w-[200px]">
+          <div className="w-10 h-10 rounded-lg overflow-hidden bg-muted border border-border shrink-0">
+            <img
+              src={b.equipmentImage || getCategoryFallbackImage()}
+              alt={b.equipmentName}
+              onError={(e) => {
+                const fallback = getCategoryFallbackImage();
+                if (!e.currentTarget.src.endsWith(fallback)) {
+                  e.currentTarget.src = fallback;
+                }
+              }}
+              className="w-full h-full object-cover"
+            />
           </div>
-          <div>
+          <div className="min-w-0">
             <Link
               href={`/equipment/${b.equipmentId}`}
               className="font-semibold text-foreground hover:text-primary transition-colors line-clamp-1"
             >
               {b.equipmentName}
             </Link>
-            <p className="text-xs text-muted-foreground">
+            <p className="text-[11px] text-muted-foreground truncate">
               {b.ownerName || b.ownerEmail}
             </p>
           </div>
@@ -110,12 +128,12 @@ export default function MyRentalsPage() {
       ),
     },
     {
-      header: "Rental window",
+      header: "Rental Window",
       render: (b) => {
         const start = formatDate(b.startDate, { day: "2-digit", month: "short" });
         const end = formatDate(b.endDate, { day: "2-digit", month: "short" });
         return (
-          <span className="text-sm font-medium text-foreground whitespace-nowrap">
+          <span className="font-mono-num text-muted-foreground whitespace-nowrap">
             {start} → {end}
           </span>
         );
@@ -124,7 +142,7 @@ export default function MyRentalsPage() {
     {
       header: "Total",
       render: (b) => (
-        <span className="font-medium text-foreground text-sm">
+        <span className="font-mono-num font-bold text-foreground whitespace-nowrap">
           ${Number(b.totalAmount).toLocaleString()}
         </span>
       ),
@@ -138,18 +156,6 @@ export default function MyRentalsPage() {
       render: (b) => <StatusBadge status={b.bookingStatus} />,
     },
     {
-      header: "Booked on",
-      render: (b) => (
-        <span className="text-sm text-foreground whitespace-nowrap">
-          {formatDate(b.createdAt, {
-            day: "2-digit",
-            month: "short",
-            year: "numeric",
-          })}
-        </span>
-      ),
-    },
-    {
       header: "Actions",
       className: "text-right",
       render: (b) => (
@@ -157,16 +163,16 @@ export default function MyRentalsPage() {
           <button
             type="button"
             onClick={() => setSelectedInvoice(b)}
-            className="px-4 py-1.5 rounded-full text-xs font-semibold border border-border bg-card hover:bg-muted text-foreground transition-colors cursor-pointer"
+            className="px-2.5 py-1 rounded-lg r-primary-soft text-xs font-semibold hover:opacity-90 transition-opacity cursor-pointer"
           >
-            Receipt
+            Invoice
           </button>
 
           {b.bookingStatus === "confirmed" && (
             <button
               type="button"
               onClick={() => handleCancelBooking(b)}
-              className="px-4 py-1.5 rounded-full text-xs font-semibold border border-border bg-card hover:bg-[#FBE3E0] hover:text-[#A52A1D] hover:border-[#FBE3E0] text-foreground transition-colors cursor-pointer"
+              className="px-2.5 py-1 rounded-lg border border-rose-500/30 bg-rose-500/10 text-rose-600 dark:text-rose-400 text-xs font-semibold hover:bg-rose-500/20 transition-colors cursor-pointer"
             >
               Cancel
             </button>
@@ -177,29 +183,62 @@ export default function MyRentalsPage() {
   ];
 
   return (
-    <div className="space-y-7">
+    <div className="space-y-6">
       {/* Header Row */}
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-        <div className="space-y-1.5">
-          <p className="eyebrow-label">Customer Dashboard</p>
-          <h1 className="font-heading text-3xl sm:text-[34px] font-bold tracking-tight text-foreground leading-none">
-            My rentals
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <p className="text-[11px] font-mono-num font-bold uppercase tracking-wider text-primary">
+            Customer Portal
+          </p>
+          <h1 className="text-2xl font-extrabold tracking-tight text-foreground">
+            My Rentals Ledger
           </h1>
+          <p className="text-xs text-muted-foreground mt-0.5">
+            Active bookings, escrow protection, and instant Stripe invoices
+          </p>
         </div>
 
         <Link
           href="/equipment"
-          className="inline-flex items-center justify-center px-6 py-3 rounded-full bg-primary text-primary-foreground text-sm font-semibold hover:opacity-90 transition-opacity self-start sm:self-auto shrink-0"
+          className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-lg bg-primary text-primary-foreground text-xs font-bold hover:opacity-90 transition-opacity self-start sm:self-auto shrink-0"
         >
-          Rent more gear
+          <Plus className="w-3.5 h-3.5" />
+          Rent Equipment
         </Link>
       </div>
 
+      {/* 4 KPI Cards */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+        <StatCard
+          label="Total Bookings"
+          value={totalCount}
+          icon={<Receipt className="w-4 h-4" />}
+        />
+        <StatCard
+          label="Active Escrow Bookings"
+          value={confirmedCount}
+          tone="amber"
+          icon={<ShieldCheck className="w-4 h-4" />}
+        />
+        <StatCard
+          label="Total Spent"
+          value={`$${pageSpent.toLocaleString()}`}
+          tone="primary"
+          icon={<DollarSign className="w-4 h-4" />}
+        />
+        <StatCard
+          label="Completed Returns"
+          value={completedCount}
+          tone="emerald"
+          icon={<CheckCircle2 className="w-4 h-4" />}
+        />
+      </div>
+
       {/* Filter Pills */}
-      <div className="flex flex-wrap items-center gap-2.5">
+      <div className="flex flex-wrap items-center gap-2">
         {(
           [
-            { id: "all", label: "All" },
+            { id: "all", label: "All Bookings" },
             { id: "upcoming", label: "Upcoming" },
             { id: "active", label: "Active" },
             { id: "completed", label: "Completed" },
@@ -211,7 +250,7 @@ export default function MyRentalsPage() {
               key={tab.id}
               type="button"
               onClick={() => setStatusFilter(tab.id)}
-              className={`px-5 py-2 rounded-full text-[13px] font-semibold transition-all cursor-pointer ${
+              className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
                 active
                   ? "bg-primary text-primary-foreground"
                   : "bg-card border border-border text-foreground hover:bg-muted"
@@ -227,7 +266,7 @@ export default function MyRentalsPage() {
       {loading ? (
         <Loader message="Loading your rental history..." />
       ) : error ? (
-        <div className="rounded-[20px] bg-card border border-destructive/30 p-8 text-center text-destructive">
+        <div className="rounded-xl bg-card border border-destructive/30 p-8 text-center text-destructive">
           <p className="font-semibold text-sm">Failed to load rentals: {error}</p>
         </div>
       ) : (

@@ -1,53 +1,75 @@
+import { Search, CalendarDays, CreditCard, RotateCcw } from "lucide-react";
+
 export default function HowItWorks() {
   const steps = [
     {
       step: "01",
-      title: "Discover",
-      desc: "Filter by industry, location, price and date.",
+      icon: Search,
+      title: "Discover & Filter Fleet",
+      desc: "Filter across 6 industrial sectors with real-time stock, location, and multi-horizon pricing.",
     },
     {
       step: "02",
-      title: "Choose dates",
-      desc: "Daily, weekly or monthly pricing, upfront.",
+      icon: CalendarDays,
+      title: "Select Rental Horizon",
+      desc: "Choose Daily, Weekly, or Monthly billing tiers with instant unit & duration calculation.",
     },
     {
       step: "03",
-      title: "Pay securely",
-      desc: "Funds held in escrow until dispatch.",
+      icon: CreditCard,
+      title: "Stripe Escrow Checkout",
+      desc: "Funds are held securely in Stripe escrow until handoff verification and dispatch.",
     },
     {
       step: "04",
-      title: "Receive & return",
-      desc: "Delivered to site, returned when done.",
+      icon: RotateCcw,
+      title: "Deploy & Complete",
+      desc: "Receive site-ready machinery, download instant tax receipts, and mark return upon completion.",
     },
   ];
 
   return (
-    <section id="how-it-works" className="py-16 md:py-24 bg-[#1F4D3A] text-white mt-8">
-      <div className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-10 space-y-16">
-        <div className="space-y-2">
-          <p className="text-xs font-bold uppercase tracking-wider text-[#C8F03C]">
-            Simple &amp; Transparent
+    <section
+      id="how-it-works"
+      className="py-12 sm:py-16 border-y border-border bg-card/50"
+    >
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+          <div>
+            <span className="text-xs font-bold uppercase tracking-wider text-primary font-mono-num">
+              WORKFLOW TELEMETRY
+            </span>
+            <h2 className="section-title mt-1">How Rentara Works</h2>
+          </div>
+          <p className="text-xs sm:text-sm text-muted-foreground max-w-md">
+            Streamlined 4-stage industrial dispatch designed to eliminate booking
+            conflicts and payment ambiguity.
           </p>
-          <h2 className="font-heading text-3xl md:text-[38px] font-bold tracking-tight text-white">
-            How Rentara works
-          </h2>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-10">
-          {steps.map((s) => (
-            <div key={s.step} className="space-y-3">
-              <p className="font-heading text-5xl md:text-[56px] font-bold text-[#C8F03C] leading-none">
-                {s.step}
-              </p>
-              <h3 className="font-heading text-xl font-bold text-white pt-2">
-                {s.title}
-              </h3>
-              <p className="text-sm text-[#B8C7BF] leading-relaxed">
-                {s.desc}
-              </p>
-            </div>
-          ))}
+        <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          {steps.map((s) => {
+            const Icon = s.icon;
+            return (
+              <div
+                key={s.step}
+                className="bg-card border border-border rounded-xl p-5 space-y-3 hover:border-primary/50 transition-colors"
+              >
+                <div className="flex items-center justify-between">
+                  <div className="w-9 h-9 rounded-lg r-primary-soft flex items-center justify-center">
+                    <Icon className="w-4 h-4" />
+                  </div>
+                  <span className="font-mono-num text-sm font-bold text-amber-500">
+                    {s.step}
+                  </span>
+                </div>
+                <h3 className="font-bold text-sm text-foreground">{s.title}</h3>
+                <p className="text-xs text-muted-foreground leading-relaxed">
+                  {s.desc}
+                </p>
+              </div>
+            );
+          })}
         </div>
       </div>
     </section>

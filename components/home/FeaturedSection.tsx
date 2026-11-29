@@ -13,42 +13,46 @@ export default function FeaturedSection() {
   );
 
   return (
-    <section className="py-12 md:py-16">
-      <div className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-10 space-y-10">
+    <section className="py-10 sm:py-14">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-5">
         {/* Header Row */}
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-          <div className="space-y-2">
-            <p className="eyebrow-label">Certified Top Picks</p>
-            <h2 className="section-title">Featured equipment</h2>
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <span className="text-xs font-bold uppercase tracking-wider text-primary">
+              Inspected &amp; Ready
+            </span>
+            <h2 className="text-2xl font-extrabold tracking-tight text-foreground mt-0.5">
+              Featured Verified Equipment
+            </h2>
           </div>
 
           <Link
             href="/equipment"
-            className="inline-flex items-center justify-center px-6 py-3 rounded-full bg-card border border-border text-sm font-semibold text-foreground hover:bg-muted transition-colors self-start sm:self-auto shrink-0"
+            className="text-xs font-bold text-primary hover:underline"
           >
-            View full inventory
+            Explore All Catalog →
           </Link>
         </div>
 
-        {/* Grid */}
+        {/* Content Grid */}
         {loading ? (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
             {Array.from({ length: 4 }).map((_, i) => (
               <div
                 key={i}
-                className="rounded-[20px] h-[340px] bg-card border border-border animate-pulse"
+                className="h-80 rounded-xl bg-card border border-border animate-pulse"
               />
             ))}
           </div>
         ) : error ? (
-          <div className="rounded-[20px] bg-card border border-border p-10 text-center space-y-2">
+          <div className="rounded-xl bg-card border border-border p-8 text-center space-y-2">
             <p className="text-sm text-destructive font-semibold">{error}</p>
             <p className="text-xs text-muted-foreground">
-              Please verify the backend API connection.
+              Please verify the backend API service is online.
             </p>
           </div>
         ) : !items || items.length === 0 ? (
-          <div className="rounded-[20px] bg-card border border-border p-10 text-center text-muted-foreground text-sm">
+          <div className="rounded-xl bg-card border border-border p-8 text-center text-muted-foreground text-sm">
             No featured equipment items found at this time.
           </div>
         ) : (
@@ -56,16 +60,16 @@ export default function FeaturedSection() {
             initial={{ opacity: 0 }}
             whileInView={{ opacity: 1 }}
             viewport={{ once: true, margin: "-40px" }}
-            transition={{ duration: 0.45 }}
-            className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6"
+            transition={{ duration: 0.4 }}
+            className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4"
           >
             {items.map((item, index) => (
               <motion.div
                 key={item._id}
-                initial={{ opacity: 0, y: 16 }}
+                initial={{ opacity: 0, y: 14 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
-                transition={{ duration: 0.45, delay: index * 0.06 }}
+                transition={{ duration: 0.4, delay: index * 0.05 }}
                 className="h-full"
               >
                 <EquipmentCard item={item} />

@@ -23,10 +23,26 @@ export default function AdminRentalsPage() {
 
   const columns: Column<Booking>[] = [
     {
-      header: "Transaction",
+      header: "Order ID",
       render: (b) => (
-        <span className="inline-flex items-center justify-center px-3 py-1.5 rounded-full border border-border bg-card text-xs font-semibold text-foreground">
-          {b._id.slice(-4).toUpperCase()}
+        <span className="font-mono-num font-bold text-foreground whitespace-nowrap">
+          RNT-{b._id.slice(-4).toUpperCase()}
+        </span>
+      ),
+    },
+    {
+      header: "Renter",
+      render: (b) => (
+        <span className="font-semibold text-foreground whitespace-nowrap">
+          {b.customerName || "Renter"}
+        </span>
+      ),
+    },
+    {
+      header: "Owner",
+      render: (b) => (
+        <span className="text-muted-foreground whitespace-nowrap">
+          {b.ownerName || "Owner"}
         </span>
       ),
     },
@@ -35,37 +51,28 @@ export default function AdminRentalsPage() {
       render: (b) => (
         <Link
           href={`/equipment/${b.equipmentId}`}
-          className="text-sm font-medium text-foreground hover:text-primary transition-colors line-clamp-1"
+          className="font-medium text-foreground hover:text-primary transition-colors line-clamp-1"
         >
           {b.equipmentName}
         </Link>
       ),
     },
     {
-      header: "Parties",
-      render: (b) => (
-        <span className="text-sm text-foreground whitespace-nowrap">
-          R: {b.customerName?.split(" ")[0] || "Renter"} · O:{" "}
-          {b.ownerName?.split(" ")[0] || "Owner"}
-        </span>
-      ),
-    },
-    {
-      header: "Duration",
+      header: "Window",
       render: (b) => {
         const start = formatDate(b.startDate, { day: "2-digit", month: "short" });
         const end = formatDate(b.endDate, { day: "2-digit", month: "short" });
         return (
-          <span className="text-sm font-medium text-foreground whitespace-nowrap">
+          <span className="font-mono-num text-muted-foreground whitespace-nowrap">
             {start} → {end}
           </span>
         );
       },
     },
     {
-      header: "Gross",
+      header: "Total",
       render: (b) => (
-        <span className="text-sm font-medium text-foreground">
+        <span className="font-mono-num font-bold text-foreground whitespace-nowrap">
           ${Number(b.totalAmount).toLocaleString()}
         </span>
       ),
@@ -79,16 +86,16 @@ export default function AdminRentalsPage() {
       render: (b) => <StatusBadge status={b.bookingStatus} />,
     },
     {
-      header: "Action",
+      header: "Receipt",
       className: "text-right",
       render: (b) => (
         <div className="text-right">
           <button
             type="button"
             onClick={() => setSelectedInvoice(b)}
-            className="px-4 py-1.5 rounded-full text-xs font-semibold border border-border bg-card hover:bg-muted text-foreground transition-colors cursor-pointer"
+            className="px-2.5 py-1 rounded-lg r-primary-soft text-xs font-semibold hover:opacity-90 transition-opacity cursor-pointer"
           >
-            Receipt
+            Invoice
           </button>
         </div>
       ),
@@ -96,18 +103,23 @@ export default function AdminRentalsPage() {
   ];
 
   return (
-    <div className="space-y-7">
-      <div className="space-y-1.5">
-        <p className="eyebrow-label">Financial &amp; Rental Ledger</p>
-        <h1 className="font-heading text-3xl sm:text-[34px] font-bold tracking-tight text-foreground leading-none">
-          Global ledger
+    <div className="space-y-6">
+      <div>
+        <p className="text-[11px] font-mono-num font-bold uppercase tracking-wider text-primary">
+          Financial Ledger
+        </p>
+        <h1 className="text-2xl font-extrabold tracking-tight text-foreground">
+          Global Rentals Ledger
         </h1>
+        <p className="text-xs text-muted-foreground mt-0.5">
+          Platform-wide audit log of all Stripe escrow rental transactions
+        </p>
       </div>
 
       {loading ? (
         <Loader message="Loading platform transaction ledger..." />
       ) : error ? (
-        <div className="rounded-[20px] bg-card border border-destructive/30 p-8 text-center text-destructive">
+        <div className="rounded-xl bg-card border border-destructive/30 p-8 text-center text-destructive">
           <p className="font-semibold text-sm">Failed to load rentals: {error}</p>
         </div>
       ) : (

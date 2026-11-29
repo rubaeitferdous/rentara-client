@@ -14,7 +14,7 @@ export default function ThemeToggle() {
 
   if (!mounted) {
     return (
-      <div className="w-10 h-10 rounded-full bg-card border border-border animate-pulse" />
+      <div className="w-9 h-9 rounded-lg bg-secondary border border-border animate-pulse" />
     );
   }
 
@@ -24,14 +24,20 @@ export default function ThemeToggle() {
     <button
       type="button"
       onClick={() => setTheme(isDark ? "light" : "dark")}
-      className="group w-10 h-10 rounded-full border border-border bg-card text-foreground hover:bg-accent hover:text-accent-foreground transition-all duration-200 flex items-center justify-center cursor-pointer"
+      className="px-2.5 py-1.5 rounded-lg border border-border bg-secondary hover:bg-muted text-foreground transition-colors flex items-center gap-1.5 text-xs font-medium cursor-pointer"
       aria-label="Toggle visual theme"
       title={isDark ? "Switch to Light Mode" : "Switch to Dark Mode"}
     >
       {isDark ? (
-        <Sun className="w-4 h-4 text-[#C8F03C] group-hover:text-[#0F1E18] transition-colors" />
+        <>
+          <Sun className="w-3.5 h-3.5 text-amber-400" />
+          <span className="hidden sm:inline">Light</span>
+        </>
       ) : (
-        <Moon className="w-4 h-4 text-[#1F4D3A] group-hover:text-[#0F1E18] transition-colors" />
+        <>
+          <Moon className="w-3.5 h-3.5 text-amber-500" />
+          <span className="hidden sm:inline">Dark</span>
+        </>
       )}
     </button>
   );

@@ -2,28 +2,37 @@ import Link from "next/link";
 
 export default function OwnerCTA() {
   return (
-    <section className="py-12 md:py-16 pb-20">
-      <div className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-10">
-        <div className="rounded-[28px] lg:rounded-[36px] bg-[#C8F03C] text-[#0F1E18] p-8 sm:p-12 lg:px-14 lg:py-14 space-y-6">
-          <div className="space-y-3 max-w-2xl">
-            <h2 className="font-heading text-3xl sm:text-[40px] font-bold tracking-tight text-[#0F1E18] leading-tight">
-              Own equipment sitting idle?
-            </h2>
-            <p className="text-base text-[#0F1E18]/85 leading-relaxed">
-              List it on Rentara. Verified renters, fast payouts, full analytics.
-            </p>
-          </div>
+    <div className="bg-[#090D16] text-white rounded-2xl p-6 sm:p-8 flex flex-col justify-between gap-6 border border-slate-800 h-full">
+      <div className="space-y-3">
+        <span className="inline-block text-[10px] font-mono-num text-amber-400 font-bold tracking-wider uppercase">
+          OWNER MONETIZATION
+        </span>
+        <h3 className="text-xl sm:text-2xl font-extrabold tracking-tight leading-snug">
+          Turn Idle Fleet Into Recurring Revenue.
+        </h3>
+        <p className="text-xs sm:text-sm text-slate-400 leading-relaxed">
+          List equipment in 3 minutes with Stripe escrow protection, automated
+          payouts, fleet utilization telemetry, and verified renter screening.
+        </p>
 
-          <div className="pt-1">
-            <Link
-              href="/register"
-              className="inline-flex items-center justify-center px-8 py-4 rounded-full bg-[#10161A] text-white text-[15px] font-semibold hover:opacity-90 transition-opacity"
-            >
-              List equipment now
-            </Link>
+        <div className="grid grid-cols-2 gap-2.5 pt-2 text-[11px] font-mono-num text-slate-300">
+          <div className="p-2.5 rounded-lg bg-slate-900 border border-slate-800">
+            <span className="text-amber-400 font-bold block">0%</span>
+            Listing Fees
+          </div>
+          <div className="p-2.5 rounded-lg bg-slate-900 border border-slate-800">
+            <span className="text-emerald-400 font-bold block">100%</span>
+            Escrow Verified
           </div>
         </div>
       </div>
-    </section>
+
+      <Link
+        href="/register"
+        className="w-full py-3 rounded-lg bg-[#F59E0B] hover:bg-amber-400 text-[#0B1120] text-xs font-extrabold text-center transition-colors"
+      >
+        List Your Equipment →
+      </Link>
+    </div>
   );
 }
