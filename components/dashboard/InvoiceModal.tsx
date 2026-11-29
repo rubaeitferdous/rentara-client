@@ -1,10 +1,9 @@
 "use client";
 
-import Image from "next/image";
 import type { Booking } from "@/types";
 import StatusBadge from "./StatusBadge";
 import { formatDate, calculateRentalDays } from "@/lib/utils";
-import { Compass, Printer, X, ShieldCheck, Calendar, MapPin, Mail, Phone } from "lucide-react";
+import { X, CheckCircle2 } from "lucide-react";
 
 interface InvoiceModalProps {
   booking: Booking | null;
@@ -15,234 +14,142 @@ export default function InvoiceModal({ booking, onClose }: InvoiceModalProps) {
   if (!booking) return null;
 
   const start = formatDate(booking.startDate, {
-    month: "long",
-    day: "numeric",
-    year: "numeric",
-  });
-  const end = formatDate(booking.endDate, {
-    month: "long",
-    day: "numeric",
-    year: "numeric",
-  });
-  const bookedDate = formatDate(booking.createdAt, {
     month: "short",
     day: "numeric",
+  });
+  const end = formatDate(booking.endDate, {
+    month: "short",
+    day: "numeric",
+  });
+  const bookedDate = formatDate(booking.createdAt, {
+    day: "2-digit",
+    month: "short",
     year: "numeric",
   });
 
   const rentalDays = calculateRentalDays(booking.startDate, booking.endDate);
+  const invoiceCode = booking._id.slice(-4).toUpperCase();
 
   const handlePrint = () => {
     window.print();
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-stone-950/60 backdrop-blur-sm animate-fade-in print:p-0 print:bg-white">
-      <div className="relative w-full max-w-2xl bg-card border border-border rounded-3xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh] print:max-h-none print:shadow-none print:border-none print:w-full">
-        {/* Top Action Bar (hidden on print) */}
-        <div className="flex items-center justify-between px-6 py-4 border-b border-border bg-muted/40 print:hidden">
-          <div className="flex items-center gap-2 text-xs font-bold text-muted-foreground uppercase tracking-wider">
-            <span>Rental Confirmation Receipt</span>
-          </div>
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-label="Rental confirmation receipt"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#0A120E]/80 backdrop-blur-xs print:p-0 print:bg-white"
+    >
+      <div className="relative w-full max-w-[500px] bg-card border border-border rounded-[28px] shadow-2xl overflow-hidden flex flex-col max-h-[90vh] print:max-h-none print:shadow-none print:border-none print:w-full">
+        <div className="p-7 sm:p-9 overflow-y-auto space-y-6 text-foreground">
+          {/* Header */}
+          <div className="flex items-start justify-between gap-4">
+            <div className="space-y-1">
+              <h2 className="font-heading text-[24px] sm:text-[26px] font-bold text-foreground leading-tight">
+                Rental confirmation receipt
+              </h2>
+              <p className="text-[13px] text-muted-foreground">
+                {booking.equipmentName}
+              </p>
+            </div>
 
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={handlePrint}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold border border-border bg-card hover:bg-muted text-foreground transition-all cursor-pointer shadow-xs"
-            >
-              <Printer className="w-3.5 h-3.5 text-amber-600" />
-              <span>Print / Save PDF</span>
-            </button>
             <button
               type="button"
               onClick={onClose}
-              className="p-1.5 rounded-xl text-muted-foreground hover:text-foreground hover:bg-muted transition-colors cursor-pointer"
+              className="w-9 h-9 rounded-full bg-muted text-foreground flex items-center justify-center hover:bg-border transition-colors cursor-pointer shrink-0 print:hidden"
               aria-label="Close invoice"
             >
-              <X className="w-5 h-5" />
+              <X className="w-4 h-4" />
             </button>
           </div>
-        </div>
 
-        {/* Printable Invoice Body */}
-        <div className="p-6 sm:p-8 overflow-y-auto space-y-6 text-foreground print:p-8">
-          {/* Brand & Invoice Reference Header */}
-          <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4 border-b border-border pb-6">
-            <div className="space-y-1.5">
-              <div className="flex items-center gap-2">
-                <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-amber-600 via-amber-700 to-stone-900 flex items-center justify-center text-white shadow-md">
-                  <Compass className="w-5 h-5 text-amber-200" />
-                </div>
-                <span className="text-xl font-extrabold tracking-tight">
-                  Rentara<span className="text-amber-600">.</span>
-                </span>
-              </div>
-              <p className="text-xs text-muted-foreground">
-                Premium Verified Equipment Rental Marketplace
-              </p>
-              <p className="text-[11px] text-muted-foreground font-mono">
-                receipts@rentara.market • www.rentara.market
-              </p>
-            </div>
+          {/* Invoice Reference & Status */}
+          <div className="flex items-center justify-between gap-3 pb-4 border-b border-border">
+            <p className="text-[13px] font-medium text-muted-foreground">
+              Invoice #{invoiceCode} · {bookedDate}
+            </p>
+            <StatusBadge status={booking.paymentStatus} />
+          </div>
 
-            <div className="sm:text-right space-y-1">
-              <span className="text-xs font-bold text-muted-foreground uppercase tracking-wider block">
-                Official Receipt #
+          {/* Parties Mini Row */}
+          <div className="grid grid-cols-2 gap-4 text-xs">
+            <div>
+              <span className="block text-[10px] font-bold uppercase tracking-wider text-muted-foreground mb-0.5">
+                Renter
               </span>
-              <p className="font-mono font-extrabold text-sm text-foreground">
-                INV-{booking._id.slice(-8).toUpperCase()}
+              <p className="font-semibold text-foreground">{booking.customerName}</p>
+              <p className="text-muted-foreground truncate">{booking.customerEmail}</p>
+            </div>
+            <div>
+              <span className="block text-[10px] font-bold uppercase tracking-wider text-muted-foreground mb-0.5">
+                Owner
+              </span>
+              <p className="font-semibold text-foreground">
+                {booking.ownerName || "Equipment Owner"}
               </p>
-              <p className="text-xs text-muted-foreground">Issued: {bookedDate}</p>
-              <div className="pt-1">
-                <StatusBadge status={booking.paymentStatus} />
-              </div>
+              <p className="text-muted-foreground truncate">{booking.ownerEmail}</p>
             </div>
           </div>
 
-          {/* Parties: Renter & Owner Information */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 bg-muted/20 p-4 rounded-2xl border border-border/60 text-xs">
-            {/* Customer Details */}
-            <div className="space-y-1">
-              <span className="font-bold uppercase tracking-wider text-muted-foreground text-[10px] block">
-                Billed To (Customer)
-              </span>
-              <p className="font-bold text-sm text-foreground">{booking.customerName}</p>
-              <p className="text-muted-foreground flex items-center gap-1.5">
-                <Mail className="w-3 h-3 text-amber-600" />
-                <span>{booking.customerEmail}</span>
-              </p>
-              {booking.contactNumber && (
-                <p className="text-muted-foreground flex items-center gap-1.5">
-                  <Phone className="w-3 h-3 text-amber-600" />
-                  <span>{booking.contactNumber}</span>
-                </p>
-              )}
-              {booking.deliveryAddress && (
-                <p className="text-muted-foreground flex items-start gap-1.5 pt-0.5">
-                  <MapPin className="w-3 h-3 text-amber-600 shrink-0 mt-0.5" />
-                  <span>{booking.deliveryAddress}</span>
-                </p>
-              )}
+          {/* Itemized Line */}
+          <div className="space-y-3 border-b border-border pb-5">
+            <div className="grid grid-cols-[1.5fr_1fr_0.5fr_0.7fr] gap-2 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
+              <span>Equipment</span>
+              <span>Window</span>
+              <span>Qty</span>
+              <span className="text-right">Total</span>
             </div>
-
-            {/* Owner Details */}
-            <div className="space-y-1">
-              <span className="font-bold uppercase tracking-wider text-muted-foreground text-[10px] block">
-                Equipment Provider (Owner)
+            <div className="grid grid-cols-[1.5fr_1fr_0.5fr_0.7fr] gap-2 text-sm items-center">
+              <span className="font-semibold text-foreground truncate">
+                {booking.equipmentName}
               </span>
-              <div className="flex items-center gap-1.5">
-                <p className="font-bold text-sm text-foreground">{booking.ownerName || "Equipment Owner"}</p>
-                <ShieldCheck className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
-              </div>
-              <p className="text-muted-foreground flex items-center gap-1.5">
-                <Mail className="w-3 h-3 text-amber-600" />
-                <span>{booking.ownerEmail}</span>
-              </p>
-              <div className="pt-1">
-                <span className="inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-bold bg-amber-500/10 text-amber-700 dark:text-amber-400 border border-amber-500/20">
-                  Verified Fleet Partner
-                </span>
-              </div>
+              <span className="text-foreground text-xs">
+                {start}–{end} ({rentalDays}d)
+              </span>
+              <span className="text-foreground">{booking.quantity}</span>
+              <span className="font-semibold text-foreground text-right">
+                ${Number(booking.totalAmount).toFixed(2)}
+              </span>
             </div>
           </div>
 
-          {/* Equipment & Rental Schedule Itemized Table */}
-          <div className="space-y-2">
-            <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
-              Rental Schedule & Item Details
+          {/* Subtotal / Deposit */}
+          <div className="space-y-2.5 text-sm">
+            <div className="flex items-center justify-between">
+              <span className="text-muted-foreground">Subtotal</span>
+              <span className="font-semibold text-foreground">
+                ${Number(booking.totalAmount).toFixed(2)}
+              </span>
+            </div>
+            <div className="flex items-center justify-between">
+              <span className="text-muted-foreground">Security deposit</span>
+              <span className="font-semibold text-foreground">$0.00</span>
+            </div>
+          </div>
+
+          {/* Total Paid Highlight Pill */}
+          <div className="rounded-[14px] bg-muted px-4 py-4 flex items-center justify-between">
+            <span className="text-[15px] font-bold text-foreground">Total paid</span>
+            <span className="font-heading text-[22px] font-bold text-primary">
+              ${Number(booking.totalAmount).toFixed(2)}
             </span>
-
-            <div className="warm-card rounded-2xl overflow-hidden border border-border">
-              <table className="w-full text-left text-xs">
-                <thead>
-                  <tr className="border-b border-border bg-muted/40 text-muted-foreground uppercase text-[10px] font-bold">
-                    <th className="py-2.5 px-3">Equipment</th>
-                    <th className="py-2.5 px-3">Rental Window</th>
-                    <th className="py-2.5 px-3 text-center">Qty</th>
-                    <th className="py-2.5 px-3 text-right">Total Cleared</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-border/60">
-                  <tr>
-                    <td className="py-3 px-3">
-                      <div className="flex items-center gap-2.5">
-                        {booking.equipmentImage && (
-                          <div className="relative w-8 h-8 rounded-lg overflow-hidden shrink-0 border border-border">
-                            <Image
-                              src={booking.equipmentImage}
-                              alt={booking.equipmentName}
-                              fill
-                              className="object-cover"
-                              sizes="32px"
-                              unoptimized
-                            />
-                          </div>
-                        )}
-                        <div>
-                          <p className="font-bold text-foreground text-xs">{booking.equipmentName}</p>
-                          <p className="text-[10px] text-muted-foreground font-mono">
-                            ID: {booking.equipmentId}
-                          </p>
-                        </div>
-                      </div>
-                    </td>
-                    <td className="py-3 px-3">
-                      <p className="font-semibold text-foreground">
-                        {start} → {end}
-                      </p>
-                      <p className="text-[10px] text-muted-foreground">
-                        Duration: {rentalDays} {rentalDays === 1 ? "day" : "days"}
-                      </p>
-                    </td>
-                    <td className="py-3 px-3 text-center font-bold font-mono">
-                      {booking.quantity}
-                    </td>
-                    <td className="py-3 px-3 text-right font-extrabold font-mono text-sm text-foreground">
-                      ${Number(booking.totalAmount).toFixed(2)}
-                    </td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
           </div>
 
-          {/* Financial Calculation Summary */}
-          <div className="flex flex-col sm:flex-row justify-between items-start gap-4 pt-2">
-            <div className="text-[11px] text-muted-foreground space-y-1 max-w-sm">
-              <p className="font-semibold text-foreground">Payment Verification</p>
-              <p className="font-mono text-[10px] break-all">
-                Session ID: {booking.sessionId}
-              </p>
-              <p>
-                All funds are cleared through encrypted Stripe checkout in accordance with platform
-                escrow safety guidelines.
-              </p>
-            </div>
-
-            <div className="w-full sm:w-60 warm-card p-3.5 rounded-2xl border border-border space-y-1.5 text-xs">
-              <div className="flex justify-between text-muted-foreground">
-                <span>Subtotal</span>
-                <span className="font-mono font-medium">${Number(booking.totalAmount).toFixed(2)}</span>
-              </div>
-              <div className="flex justify-between text-muted-foreground">
-                <span>Security Deposit</span>
-                <span className="font-mono font-medium">$0.00</span>
-              </div>
-              <div className="border-t border-border pt-1.5 flex justify-between font-extrabold text-foreground text-sm">
-                <span>Total Paid</span>
-                <span className="font-mono text-amber-600">
-                  ${Number(booking.totalAmount).toFixed(2)} USD
-                </span>
-              </div>
-            </div>
+          {/* Verification Note */}
+          <div className="flex items-center gap-2 text-[13px] font-medium text-[#1E6B3F] dark:text-emerald-400">
+            <CheckCircle2 className="w-4 h-4 shrink-0" />
+            <span>Payment verified via Stripe</span>
           </div>
 
-          {/* Footer Note */}
-          <div className="border-t border-border pt-4 text-center text-[10px] text-muted-foreground">
-            Thank you for choosing Rentara. If you require emergency equipment assistance or return
-            adjustments, contact support@rentara.market.
-          </div>
+          {/* Print Pill Button */}
+          <button
+            type="button"
+            onClick={handlePrint}
+            className="w-full h-12 rounded-full bg-primary text-primary-foreground text-sm font-semibold hover:opacity-90 transition-opacity cursor-pointer print:hidden"
+          >
+            Print / Save PDF
+          </button>
         </div>
       </div>
     </div>

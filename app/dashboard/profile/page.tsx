@@ -1,27 +1,18 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import toast from "react-hot-toast";
 import { useSession } from "@/lib/auth-client";
 import { api } from "@/lib/api";
 import { uploadImage } from "@/lib/imgbb";
 import Loader from "@/components/Loader";
-import {
-  User,
-  Mail,
-  Phone,
-  MapPin,
-  Upload,
-  Image as ImageIcon,
-  Shield,
-  Save,
-  Loader2,
-} from "lucide-react";
+import { Loader2 } from "lucide-react";
 
 export default function ProfilePage() {
   const { data: session, isPending } = useSession();
   const router = useRouter();
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   const [saving, setSaving] = useState(false);
   const [uploadingImage, setUploadingImage] = useState(false);
@@ -30,7 +21,7 @@ export default function ProfilePage() {
   const [photoUrl, setPhotoUrl] = useState<string>("");
 
   if (isPending || !session?.user) {
-    return <Loader fullScreen message="Loading Your Profile Details..." />;
+    return <Loader fullScreen message="Loading your profile details..." />;
   }
 
   const u = session.user as {
@@ -95,26 +86,24 @@ export default function ProfilePage() {
     }
   }
 
+  const currentAvatar = previewUrl || photoUrl || u.image;
+
   return (
-    <div className="max-w-3xl space-y-8">
-      {/* Page Header */}
-      <div>
-        <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-foreground">
-          My Account Profile
+    <div className="space-y-7">
+      <div className="space-y-1.5">
+        <p className="eyebrow-label">Account</p>
+        <h1 className="font-heading text-3xl sm:text-[34px] font-bold tracking-tight text-foreground leading-none">
+          My profile
         </h1>
-        <p className="text-xs sm:text-sm text-muted-foreground mt-1">
-          Review and update your personal details, contact coordinates, and public identity.
-        </p>
       </div>
 
-      {/* Main Profile Card */}
-      <div className="warm-card p-6 sm:p-8 rounded-3xl border border-border space-y-6">
-        {/* User Identity Header */}
-        <div className="flex flex-col sm:flex-row items-start sm:items-center gap-5 border-b border-border pb-6">
-          <div className="relative w-20 h-20 rounded-full overflow-hidden border-2 border-amber-500/40 bg-muted flex items-center justify-center text-amber-700 text-2xl font-black shrink-0 shadow-md">
-            {previewUrl || photoUrl || u.image ? (
+      <div className="grid grid-cols-1 lg:grid-cols-[320px_1fr] gap-6 items-start">
+        {/* Left Profile Summary Card */}
+        <div className="rounded-[24px] bg-card border border-border p-8 flex flex-col items-center text-center space-y-5">
+          <div className="w-[120px] h-[120px] rounded-full overflow-hidden bg-[#2F6B52] text-white flex items-center justify-center font-heading text-4xl font-bold shrink-0">
+            {currentAvatar ? (
               <img
-                src={previewUrl || photoUrl || u.image || ""}
+                src={currentAvatar}
                 alt={u.name}
                 className="w-full h-full object-cover"
               />
@@ -123,82 +112,80 @@ export default function ProfilePage() {
             )}
           </div>
 
-          <div className="space-y-1 truncate">
-            <div className="flex items-center gap-2">
-              <h2 className="text-xl font-bold text-foreground truncate">{u.name}</h2>
-              <span className="badge-warm text-xs capitalize">{u.role || "customer"}</span>
-            </div>
-            <p className="text-xs text-muted-foreground truncate">{u.email}</p>
+          <div className="space-y-1 w-full">
+            <h2 className="font-heading text-xl font-bold text-foreground truncate">
+              {u.name}
+            </h2>
+            <p className="text-[13px] text-muted-foreground truncate">{u.email}</p>
           </div>
+
+          <span className="badge-warm capitalize">{u.role || "customer"}</span>
+
+          <input
+            ref={fileInputRef}
+            type="file"
+            accept="image/*"
+            onChange={handleFileChange}
+            className="hidden"
+          />
+
+          <button
+            type="button"
+            onClick={() => fileInputRef.current?.click()}
+            className="w-full h-11 rounded-full border border-border bg-card hover:bg-muted text-foreground text-sm font-semibold transition-colors cursor-pointer"
+          >
+            {file ? "Photo selected" : "Change photo"}
+          </button>
         </div>
 
-        {/* Edit Form */}
-        <form onSubmit={handleSubmit} className="space-y-5">
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            {/* Full Name */}
-            <div className="space-y-1.5">
-              <label className="text-xs font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
-                <User className="w-3.5 h-3.5 text-amber-600" />
-                <span>Full Name *</span>
-              </label>
-              <input
-                name="name"
-                defaultValue={u.name}
-                required
-                className="w-full px-4 py-2.5 rounded-xl border border-border bg-background text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-amber-500/30"
-              />
-            </div>
+        {/* Right Personal Details Form Card */}
+        <div className="rounded-[24px] bg-card border border-border p-7 sm:p-8 space-y-6">
+          <h2 className="font-heading text-xl font-bold text-foreground">
+            Personal details
+          </h2>
 
-            {/* Email (Read-Only) */}
-            <div className="space-y-1.5">
-              <label className="text-xs font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
-                <Mail className="w-3.5 h-3.5 text-amber-600" />
-                <span>Email Address (Primary)</span>
-              </label>
-              <input
-                value={u.email}
-                readOnly
-                disabled
-                className="w-full px-4 py-2.5 rounded-xl border border-border bg-muted/50 text-sm text-muted-foreground cursor-not-allowed opacity-70"
-              />
-            </div>
+          <form onSubmit={handleSubmit} className="space-y-5">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+              <div className="space-y-1.5">
+                <label className="block text-[13px] font-semibold text-foreground">
+                  Full name *
+                </label>
+                <input
+                  name="name"
+                  defaultValue={u.name}
+                  required
+                  className="w-full h-12 px-4 rounded-[12px] border border-border bg-background text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-ring/30"
+                />
+              </div>
 
-            {/* Phone Number */}
-            <div className="space-y-1.5">
-              <label className="text-xs font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
-                <Phone className="w-3.5 h-3.5 text-amber-600" />
-                <span>Phone Number</span>
-              </label>
-              <input
-                name="phone"
-                defaultValue={u.phone || ""}
-                placeholder="+880 1700-000000"
-                className="w-full px-4 py-2.5 rounded-xl border border-border bg-background text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-amber-500/30"
-              />
-            </div>
+              <div className="space-y-1.5">
+                <label className="block text-[13px] font-semibold text-foreground">
+                  Email (primary)
+                </label>
+                <input
+                  value={u.email}
+                  readOnly
+                  disabled
+                  className="w-full h-12 px-4 rounded-[12px] border border-border bg-muted text-sm text-muted-foreground cursor-not-allowed"
+                />
+              </div>
 
-            {/* Address */}
-            <div className="space-y-1.5">
-              <label className="text-xs font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
-                <MapPin className="w-3.5 h-3.5 text-amber-600" />
-                <span>Physical / Depot Address</span>
-              </label>
-              <input
-                name="address"
-                defaultValue={u.address || ""}
-                placeholder="City, District, Postal Code"
-                className="w-full px-4 py-2.5 rounded-xl border border-border bg-background text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-amber-500/30"
-              />
-            </div>
+              <div className="space-y-1.5">
+                <label className="block text-[13px] font-semibold text-foreground">
+                  Phone number
+                </label>
+                <input
+                  name="phone"
+                  defaultValue={u.phone || ""}
+                  placeholder="+880 1700-000000"
+                  className="w-full h-12 px-4 rounded-[12px] border border-border bg-background text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring/30"
+                />
+              </div>
 
-            {/* Profile Photo Upload */}
-            <div className="space-y-2 sm:col-span-2">
-              <label className="text-xs font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
-                <ImageIcon className="w-3.5 h-3.5 text-amber-600" />
-                <span>Profile Photo (URL or ImgBB Upload)</span>
-              </label>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div className="space-y-1.5">
+                <label className="block text-[13px] font-semibold text-foreground">
+                  Profile photo URL
+                </label>
                 <input
                   type="url"
                   value={photoUrl}
@@ -207,45 +194,42 @@ export default function ProfilePage() {
                     setPhotoUrl(e.target.value);
                     setPreviewUrl(e.target.value);
                   }}
-                  placeholder="Direct image URL (https://...)"
-                  className="w-full px-4 py-2.5 rounded-xl border border-border bg-background text-sm text-foreground placeholder:text-muted-foreground disabled:opacity-50"
+                  placeholder="https://..."
+                  className="w-full h-12 px-4 rounded-[12px] border border-border bg-background text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring/30 disabled:opacity-50"
                 />
+              </div>
 
-                <label className="flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl border border-dashed border-border hover:border-amber-500/40 bg-muted/30 cursor-pointer text-xs font-semibold text-muted-foreground transition-colors">
-                  <Upload className="w-4 h-4 text-amber-600" />
-                  <span>{file ? file.name : "Upload new image via ImgBB"}</span>
-                  <input
-                    type="file"
-                    accept="image/*"
-                    onChange={handleFileChange}
-                    className="hidden"
-                  />
+              <div className="space-y-1.5 sm:col-span-2">
+                <label className="block text-[13px] font-semibold text-foreground">
+                  Physical / depot address
                 </label>
+                <input
+                  name="address"
+                  defaultValue={u.address || ""}
+                  placeholder="City, District, Postal code"
+                  className="w-full h-12 px-4 rounded-[12px] border border-border bg-background text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring/30"
+                />
               </div>
             </div>
-          </div>
 
-          {/* Submit Action */}
-          <div className="pt-4 border-t border-border flex justify-end">
-            <button
-              type="submit"
-              disabled={saving}
-              className="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl bg-primary text-primary-foreground font-bold text-sm hover:bg-amber-700 transition-colors shadow-md shadow-amber-900/15 disabled:opacity-50 cursor-pointer"
-            >
-              {saving ? (
-                <>
-                  <Loader2 className="w-4 h-4 animate-spin" />
-                  <span>{uploadingImage ? "Uploading Photo..." : "Saving Profile..."}</span>
-                </>
-              ) : (
-                <>
-                  <Save className="w-4 h-4" />
-                  <span>Save Changes</span>
-                </>
-              )}
-            </button>
-          </div>
-        </form>
+            <div className="pt-2">
+              <button
+                type="submit"
+                disabled={saving}
+                className="inline-flex items-center justify-center gap-2 px-8 h-[50px] rounded-full bg-primary text-primary-foreground text-[15px] font-semibold hover:opacity-90 transition-opacity disabled:opacity-50 cursor-pointer"
+              >
+                {saving ? (
+                  <>
+                    <Loader2 className="w-4 h-4 animate-spin" />
+                    <span>{uploadingImage ? "Uploading..." : "Saving..."}</span>
+                  </>
+                ) : (
+                  <span>Save changes</span>
+                )}
+              </button>
+            </div>
+          </form>
+        </div>
       </div>
     </div>
   );

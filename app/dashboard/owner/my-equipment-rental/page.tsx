@@ -14,15 +14,6 @@ import InvoiceModal from "@/components/dashboard/InvoiceModal";
 import Loader from "@/components/Loader";
 import { formatDate } from "@/lib/utils";
 import type { Booking, Paged } from "@/types";
-import {
-  Layers,
-  MapPin,
-  Phone,
-  Mail,
-  ExternalLink,
-  Receipt,
-  CheckCircle2,
-} from "lucide-react";
 
 export default function OwnerRentalsPage() {
   const [page, setPage] = useState(1);
@@ -36,14 +27,14 @@ export default function OwnerRentalsPage() {
 
   const handleCompleteOrder = async (booking: Booking) => {
     const result = await Swal.fire({
-      title: "Mark Rental as Completed?",
+      title: "Mark rental as completed?",
       text: `Confirm that equipment "${booking.equipmentName}" has been safely returned by ${booking.customerName}?`,
       icon: "question",
       showCancelButton: true,
-      confirmButtonColor: "#10b981",
-      cancelButtonColor: "#6b7280",
-      confirmButtonText: "Yes, Mark Completed",
-      cancelButtonText: "Not Yet",
+      confirmButtonColor: "#1F4D3A",
+      cancelButtonColor: "#5F6B66",
+      confirmButtonText: "Yes, mark completed",
+      cancelButtonText: "Not yet",
       background: "var(--card)",
       color: "var(--foreground)",
     });
@@ -65,7 +56,7 @@ export default function OwnerRentalsPage() {
       header: "Equipment",
       render: (b) => (
         <div className="flex items-center gap-3">
-          <div className="relative w-11 h-11 rounded-xl overflow-hidden bg-muted border border-border shrink-0">
+          <div className="relative w-11 h-11 rounded-[10px] overflow-hidden bg-muted shrink-0">
             {b.equipmentImage ? (
               <Image
                 src={b.equipmentImage}
@@ -76,64 +67,51 @@ export default function OwnerRentalsPage() {
                 unoptimized
               />
             ) : (
-              <div className="w-full h-full flex items-center justify-center text-muted-foreground text-xs font-bold">
-                GEAR
+              <div className="w-full h-full flex items-center justify-center bg-[#2F6B52] text-white text-xs font-bold">
+                {b.equipmentName.charAt(0)}
               </div>
             )}
           </div>
           <div>
             <Link
               href={`/equipment/${b.equipmentId}`}
-              className="font-bold text-foreground hover:text-amber-600 transition-colors line-clamp-1 inline-flex items-center gap-1 group"
+              className="font-semibold text-foreground hover:text-primary transition-colors line-clamp-1"
             >
-              <span>{b.equipmentName}</span>
-              <ExternalLink className="w-3.5 h-3.5 opacity-0 group-hover:opacity-100 transition-opacity shrink-0" />
+              {b.equipmentName}
             </Link>
-            <p className="text-xs text-muted-foreground">Order ID: #{b._id.slice(-6).toUpperCase()}</p>
+            <p className="text-xs text-muted-foreground">
+              #{b._id.slice(-6).toUpperCase()}
+            </p>
           </div>
         </div>
       ),
     },
     {
-      header: "Renter Customer",
+      header: "Renter",
       render: (b) => (
-        <div className="space-y-0.5">
-          <p className="text-xs font-bold text-foreground">{b.customerName}</p>
-          <p className="text-xs text-muted-foreground flex items-center gap-1">
-            <Mail className="w-3 h-3 text-amber-600" />
-            <span>{b.customerEmail}</span>
-          </p>
-          {b.contactNumber && (
-            <p className="text-xs text-muted-foreground flex items-center gap-1">
-              <Phone className="w-3 h-3 text-amber-600" />
-              <span>{b.contactNumber}</span>
-            </p>
-          )}
+        <div>
+          <p className="text-sm font-medium text-foreground">{b.customerName}</p>
+          <p className="text-xs text-muted-foreground">{b.customerEmail}</p>
         </div>
       ),
     },
     {
-      header: "Rental Duration",
+      header: "Duration",
       render: (b) => {
-        const start = formatDate(b.startDate, { month: "short", day: "numeric" });
-        const end = formatDate(b.endDate, { month: "short", day: "numeric", year: "numeric" });
+        const start = formatDate(b.startDate, { day: "2-digit", month: "short" });
+        const end = formatDate(b.endDate, { day: "2-digit", month: "short" });
         return (
-          <div className="space-y-0.5">
-            <p className="text-xs font-semibold text-foreground">
-              {start} → {end}
-            </p>
-            <span className="text-[11px] font-medium text-amber-700 dark:text-amber-400 bg-amber-500/10 px-2 py-0.5 rounded-md inline-block">
-              Quantity: {b.quantity} unit{b.quantity > 1 ? "s" : ""}
-            </span>
-          </div>
+          <span className="text-sm font-medium text-foreground whitespace-nowrap">
+            {start} → {end}
+          </span>
         );
       },
     },
     {
-      header: "Total Revenue",
+      header: "Revenue",
       render: (b) => (
-        <span className="font-mono font-extrabold text-foreground text-sm">
-          ${Number(b.totalAmount).toLocaleString(undefined, { minimumFractionDigits: 2 })}
+        <span className="text-sm font-medium text-foreground">
+          ${Number(b.totalAmount).toLocaleString()}
         </span>
       ),
     },
@@ -142,33 +120,29 @@ export default function OwnerRentalsPage() {
       render: (b) => <StatusBadge status={b.paymentStatus} />,
     },
     {
-      header: "Order Status",
+      header: "Status",
       render: (b) => <StatusBadge status={b.bookingStatus} />,
     },
     {
       header: "Actions",
       className: "text-right",
       render: (b) => (
-        <div className="flex items-center justify-end gap-1.5">
+        <div className="flex items-center justify-end gap-2">
           <button
             type="button"
             onClick={() => setSelectedInvoice(b)}
-            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-bold border border-border bg-card hover:bg-muted text-foreground transition-all cursor-pointer shadow-xs"
-            title="View rental receipt"
+            className="px-4 py-1.5 rounded-full text-xs font-semibold border border-border bg-card hover:bg-muted text-foreground transition-colors cursor-pointer"
           >
-            <Receipt className="w-3.5 h-3.5 text-amber-600" />
-            <span>Receipt</span>
+            Receipt
           </button>
 
           {b.bookingStatus === "confirmed" && (
             <button
               type="button"
               onClick={() => handleCompleteOrder(b)}
-              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-bold bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 hover:bg-emerald-500/20 border border-emerald-500/20 transition-all cursor-pointer"
-              title="Mark returned / completed"
+              className="px-4 py-1.5 rounded-full text-xs font-semibold border border-border bg-card hover:bg-[#E3F3E8] hover:text-[#1E6B3F] hover:border-[#E3F3E8] text-foreground transition-colors cursor-pointer"
             >
-              <CheckCircle2 className="w-3.5 h-3.5" />
-              <span>Complete</span>
+              Complete
             </button>
           )}
         </div>
@@ -177,28 +151,18 @@ export default function OwnerRentalsPage() {
   ];
 
   return (
-    <div className="space-y-6">
-      {/* Header Banner */}
-      <div className="warm-card p-6 rounded-3xl border border-border flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <div className="flex items-center gap-2 text-amber-600 font-bold text-xs uppercase tracking-wider mb-1">
-            <Layers className="w-4 h-4" />
-            <span>Order Fulfillment</span>
-          </div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-foreground">
-            Equipment Rental Orders
-          </h1>
-          <p className="text-xs sm:text-sm text-muted-foreground mt-1">
-            Track customer bookings, scheduled delivery windows, and payment receipts.
-          </p>
-        </div>
+    <div className="space-y-7">
+      <div className="space-y-1.5">
+        <p className="eyebrow-label">Order Fulfillment</p>
+        <h1 className="font-heading text-3xl sm:text-[34px] font-bold tracking-tight text-foreground leading-none">
+          Rental orders
+        </h1>
       </div>
 
-      {/* Main Content */}
       {loading ? (
         <Loader message="Loading rental orders..." />
       ) : error ? (
-        <div className="warm-card p-8 text-center rounded-2xl text-rose-600 border border-rose-500/20">
+        <div className="rounded-[20px] bg-card border border-destructive/30 p-8 text-center text-destructive">
           <p className="font-semibold text-sm">Failed to load orders: {error}</p>
         </div>
       ) : (
@@ -217,7 +181,6 @@ export default function OwnerRentalsPage() {
         </>
       )}
 
-      {/* Invoice / Receipt Modal */}
       <InvoiceModal
         booking={selectedInvoice}
         onClose={() => setSelectedInvoice(null)}

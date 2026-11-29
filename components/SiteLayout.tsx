@@ -7,9 +7,10 @@ import Footer from "@/components/Footer";
 export default function SiteLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const isDashboard = pathname?.startsWith("/dashboard");
+  const isAuthPage = pathname === "/login" || pathname === "/register";
 
-  if (isDashboard) {
-    return <main className="min-h-screen bg-background">{children}</main>;
+  if (isDashboard || isAuthPage) {
+    return <div className="min-h-screen bg-background">{children}</div>;
   }
 
   return (

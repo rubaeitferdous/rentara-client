@@ -1,33 +1,33 @@
 import Banner from "@/components/home/Banner";
-import FeaturedSection from "@/components/home/FeaturedSection";
 import CategoriesSection from "@/components/home/CategoriesSection";
-import WhyChooseUs from "@/components/home/WhyChooseUs";
+import FeaturedSection from "@/components/home/FeaturedSection";
 import HowItWorks from "@/components/home/HowItWorks";
+import WhyChooseUs from "@/components/home/WhyChooseUs";
 import ReviewsSection from "@/components/home/ReviewsSection";
 import OwnerCTA from "@/components/home/OwnerCTA";
 
 export default function HomePage() {
   return (
     <div className="flex flex-col min-h-screen">
-      {/* Hero Banner with Framer Motion */}
+      {/* 1. Hero Banner & Search Bar + Stats Strip */}
       <Banner />
 
-      {/* Featured Equipment (6 approved items with MongoDB limit) */}
-      <FeaturedSection />
-
-      {/* Categories Grid with Framer Motion */}
+      {/* 2. Explore by Industry (6 Categories) */}
       <CategoriesSection />
 
-      {/* How It Works (Extra Section 1) */}
+      {/* 3. Featured Equipment */}
+      <FeaturedSection />
+
+      {/* 4. How Rentara Works (#1F4D3A Full-Bleed Band) */}
       <HowItWorks />
 
-      {/* Why Choose Us */}
+      {/* 5. Why Rentara / Engineered for Reliable Performance */}
       <WhyChooseUs />
 
-      {/* Customer Reviews (4+ Reviews) */}
+      {/* 6. Trusted by Field Professionals (4 Reviews) */}
       <ReviewsSection />
 
-      {/* Owner Monetization CTA (Extra Section 2) */}
+      {/* 7. Own Equipment Sitting Idle? (#C8F03C CTA Card) */}
       <OwnerCTA />
     </div>
   );

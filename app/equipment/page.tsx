@@ -8,15 +8,11 @@ import { CATEGORIES, RENTAL_TYPES } from "@/lib/constants";
 import EquipmentCard from "@/components/EquipmentCard";
 import Loader from "@/components/Loader";
 import {
-  Search,
   Filter,
   SlidersHorizontal,
-  RotateCcw,
   ChevronLeft,
   ChevronRight,
   PackageOpen,
-  ArrowUpDown,
-  Sparkles,
   X,
 } from "lucide-react";
 
@@ -25,7 +21,6 @@ function EquipmentCatalog() {
   const router = useRouter();
   const pathname = usePathname();
 
-  // URL Query State
   const initialSearch = searchParams.get("search") || "";
   const initialCategory = searchParams.get("category") || "All";
   const initialRentalType = searchParams.get("rentalType") || "All";
@@ -35,7 +30,6 @@ function EquipmentCatalog() {
   const initialAvailability = searchParams.get("availability") || "all";
   const initialPage = parseInt(searchParams.get("page") || "1", 10);
 
-  // Local Interactive States
   const [search, setSearch] = useState(initialSearch);
   const [debouncedSearch, setDebouncedSearch] = useState(initialSearch);
   const [category, setCategory] = useState(initialCategory);
@@ -46,15 +40,12 @@ function EquipmentCatalog() {
   const [availability, setAvailability] = useState(initialAvailability);
   const [page, setPage] = useState(initialPage);
 
-  // Mobile Filters Drawer State
   const [mobileFilterOpen, setMobileFilterOpen] = useState(false);
 
-  // Data fetching state
   const [data, setData] = useState<Paged<Equipment> | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
-  // Sync state to URL without refresh
   const syncQuery = useCallback(
     (updates: Record<string, string | number>) => {
       const params = new URLSearchParams(searchParams.toString());
@@ -70,7 +61,6 @@ function EquipmentCatalog() {
     [searchParams, router, pathname]
   );
 
-  // Synchronize URL parameters with local state on browser navigation / external link clicks
   useEffect(() => {
     const qSearch = searchParams.get("search") || "";
     const qCat = searchParams.get("category") || "All";
@@ -92,7 +82,6 @@ function EquipmentCatalog() {
     setPage(qPage);
   }, [searchParams]);
 
-  // Debounce search input to avoid request flooding
   useEffect(() => {
     const timer = setTimeout(() => {
       setDebouncedSearch(search);
@@ -103,7 +92,6 @@ function EquipmentCatalog() {
     return () => clearTimeout(timer);
   }, [search, searchParams, syncQuery]);
 
-  // Fetch equipment with server-side filters & sorting
   const fetchEquipment = useCallback(async () => {
     setLoading(true);
     setError("");
@@ -119,7 +107,11 @@ function EquipmentCatalog() {
       queryParams.set("page", String(page));
       queryParams.set("limit", "9");
 
-      const res = await api<Paged<Equipment>>(`/equipment?${queryParams.toString()}`, {}, false);
+      const res = await api<Paged<Equipment>>(
+        `/equipment?${queryParams.toString()}`,
+        {},
+        false
+      );
       setData(res);
     } catch (err: any) {
       console.error("Catalog fetch error:", err);
@@ -133,7 +125,6 @@ function EquipmentCatalog() {
     fetchEquipment();
   }, [fetchEquipment]);
 
-  // Handler functions
   const handleSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     setPage(1);
@@ -183,7 +174,7 @@ function EquipmentCatalog() {
   const handlePageChange = (newPage: number) => {
     setPage(newPage);
     syncQuery({ page: newPage });
-    window.scrollTo({ top: 200, behavior: "smooth" });
+    window.scrollTo({ top: 180, behavior: "smooth" });
   };
 
   const items = data?.equipment || data?.items || [];
@@ -191,262 +182,266 @@ function EquipmentCatalog() {
   const totalCount = data?.total || 0;
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 md:py-16 space-y-8">
-      {/* Page Title & Search Header */}
-      <div className="space-y-4">
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-          <div>
-            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-500/10 text-amber-700 dark:text-amber-300 text-xs font-semibold mb-2">
-              <Sparkles className="w-3.5 h-3.5" />
-              <span>Full Marketplace Fleet</span>
-            </div>
-            <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-foreground">
-              All Equipment
-            </h1>
-            <p className="text-sm text-muted-foreground mt-1">
-              Browse, filter, and inspect verified machinery with guaranteed real-time availability.
-            </p>
-          </div>
-
-          {/* Quick Search Form */}
-          <form onSubmit={handleSearchSubmit} className="flex items-center gap-2 max-w-md w-full">
-            <div className="relative flex-1">
-              <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-muted-foreground" />
-              <input
-                type="text"
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-                placeholder="Search by title, location, brand..."
-                className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-border bg-card text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-amber-500/30 focus:border-amber-500"
-              />
-            </div>
-            <button
-              type="submit"
-              className="px-4 py-2.5 rounded-xl bg-primary text-primary-foreground font-semibold text-sm hover:bg-amber-700 transition-colors shrink-0 shadow-xs cursor-pointer"
-            >
-              Search
-            </button>
-          </form>
+    <div className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-10 py-10 md:py-14 space-y-8">
+      {/* Header & Full-Width Pill Search Bar */}
+      <div className="space-y-6">
+        <div className="space-y-2">
+          <p className="eyebrow-label">Full Marketplace Fleet</p>
+          <h1 className="font-heading text-4xl md:text-[44px] font-bold tracking-tight text-foreground leading-none">
+            All equipment
+          </h1>
         </div>
 
-        {/* Category Pills Slider */}
-        <div className="flex items-center gap-2 overflow-x-auto pb-2 scrollbar-none pt-2">
+        <form
+          onSubmit={handleSearchSubmit}
+          className="w-full h-14 rounded-full bg-card border border-border px-2 pl-6 flex items-center justify-between gap-3"
+        >
+          <input
+            type="text"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="Search by title, location, brand..."
+            className="flex-1 bg-transparent text-[15px] text-foreground placeholder:text-muted-foreground focus:outline-none"
+          />
           <button
-            type="button"
-            onClick={() => handleCategorySelect("All")}
-            className={`px-4 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition-all cursor-pointer ${
-              category === "All"
-                ? "bg-primary text-primary-foreground shadow-sm"
-                : "border border-border bg-card text-muted-foreground hover:text-foreground hover:bg-muted"
-            }`}
+            type="submit"
+            className="px-7 h-10 rounded-full bg-primary text-primary-foreground text-sm font-semibold hover:opacity-90 transition-opacity shrink-0 cursor-pointer"
           >
-            All Categories
+            Search
           </button>
-          {CATEGORIES.map((c) => (
-            <button
-              key={c.name}
-              type="button"
-              onClick={() => handleCategorySelect(c.name)}
-              className={`px-4 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition-all cursor-pointer ${
-                category === c.name
-                  ? "bg-primary text-primary-foreground shadow-sm"
-                  : "border border-border bg-card text-muted-foreground hover:text-foreground hover:bg-muted"
-              }`}
-            >
-              {c.name}
-            </button>
-          ))}
-        </div>
+        </form>
       </div>
 
-      {/* Main Catalog Section: Filter Sidebar + 3-Column Grid */}
-      <div className="grid grid-cols-1 lg:grid-cols-4 gap-8 items-start">
+      {/* Two-Column Catalog Layout */}
+      <div className="grid grid-cols-1 lg:grid-cols-[280px_1fr] gap-8 items-start">
         {/* Desktop Filter Sidebar */}
-        <div className="hidden lg:block warm-card p-6 rounded-2xl space-y-6 sticky top-24">
-          <div className="flex items-center justify-between border-b border-border pb-3">
-            <div className="flex items-center gap-2 text-sm font-bold text-foreground">
-              <SlidersHorizontal className="w-4 h-4 text-amber-600" />
-              <span>Filter &amp; Refine</span>
-            </div>
+        <aside className="hidden lg:block rounded-[24px] bg-card border border-border p-6 space-y-6 sticky top-24">
+          <div className="flex items-center justify-between">
+            <h2 className="font-heading text-[17px] font-bold text-foreground">
+              Filter &amp; refine
+            </h2>
             <button
               type="button"
               onClick={handleResetFilters}
-              className="text-xs text-amber-600 dark:text-amber-400 hover:underline flex items-center gap-1 font-semibold cursor-pointer"
+              className="text-[13px] font-semibold text-primary hover:underline cursor-pointer"
             >
-              <RotateCcw className="w-3 h-3" />
-              <span>Reset</span>
+              Reset
             </button>
           </div>
 
-          {/* Rental Type Filter */}
-          <div className="space-y-2">
-            <label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
-              Rental Horizon
-            </label>
-            <select
-              value={rentalType}
-              onChange={(e) => handleRentalTypeSelect(e.target.value)}
-              className="w-full px-3 py-2 rounded-xl border border-border bg-background text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-amber-500/30"
-            >
-              <option value="All">All Horizons (Daily, Weekly, Monthly)</option>
-              {RENTAL_TYPES.map((t) => (
-                <option key={t} value={t}>
-                  {t}
-                </option>
-              ))}
-            </select>
+          {/* Category Radio List */}
+          <div className="space-y-2.5">
+            <p className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
+              Category
+            </p>
+            <div className="space-y-2">
+              {["All", ...CATEGORIES.map((c) => c.name)].map((catName) => {
+                const selected = category === catName;
+                const displayLabel =
+                  catName === "All"
+                    ? "All categories"
+                    : catName.replace(" Equipment", "");
+
+                return (
+                  <button
+                    key={catName}
+                    type="button"
+                    onClick={() => handleCategorySelect(catName)}
+                    className="w-full flex items-center gap-2.5 text-left py-1 cursor-pointer group"
+                  >
+                    <span
+                      className={`w-4 h-4 rounded-full border flex items-center justify-center shrink-0 transition-colors ${
+                        selected
+                          ? "bg-[#C8F03C] border-primary"
+                          : "bg-card border-border group-hover:border-primary/50"
+                      }`}
+                    />
+                    <span
+                      className={`text-sm ${
+                        selected
+                          ? "font-medium text-foreground"
+                          : "text-foreground/85 group-hover:text-foreground"
+                      }`}
+                    >
+                      {displayLabel}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
           </div>
 
-          {/* Availability Status Filter */}
+          {/* Rental Type Pills */}
+          <div className="space-y-2.5">
+            <p className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
+              Rental type
+            </p>
+            <div className="flex flex-wrap gap-2">
+              {["All", ...RENTAL_TYPES].map((t) => {
+                const active = rentalType === t;
+                return (
+                  <button
+                    key={t}
+                    type="button"
+                    onClick={() => handleRentalTypeSelect(t)}
+                    className={`px-4 py-2 rounded-full text-[13px] font-semibold transition-all cursor-pointer ${
+                      active
+                        ? "bg-primary text-primary-foreground"
+                        : "bg-card border border-border text-foreground hover:bg-muted"
+                    }`}
+                  >
+                    {t}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Availability */}
           <div className="space-y-2">
-            <label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+            <p className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
               Availability
-            </label>
-            <div className="space-y-1.5 text-xs">
+            </p>
+            <div className="flex flex-wrap gap-2">
               {[
-                { id: "all", label: "All Items" },
-                { id: "available", label: "In Stock Only" },
-                { id: "unavailable", label: "Fully Rented Out" },
-              ].map((av) => (
-                <label
-                  key={av.id}
-                  className="flex items-center gap-2.5 p-2 rounded-lg hover:bg-muted/50 cursor-pointer font-medium text-foreground"
-                >
-                  <input
-                    type="radio"
-                    name="availability"
-                    checked={availability === av.id}
-                    onChange={() => handleAvailabilityChange(av.id)}
-                    className="accent-amber-600"
-                  />
-                  <span>{av.label}</span>
-                </label>
-              ))}
+                { id: "all", label: "All" },
+                { id: "available", label: "In stock" },
+                { id: "unavailable", label: "Rented out" },
+              ].map((av) => {
+                const active = availability === av.id;
+                return (
+                  <button
+                    key={av.id}
+                    type="button"
+                    onClick={() => handleAvailabilityChange(av.id)}
+                    className={`px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all cursor-pointer ${
+                      active
+                        ? "bg-accent text-accent-foreground"
+                        : "bg-card border border-border text-muted-foreground hover:text-foreground"
+                    }`}
+                  >
+                    {av.label}
+                  </button>
+                );
+              })}
             </div>
           </div>
 
           {/* Price Range */}
           <div className="space-y-2.5">
-            <label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
-              Price Range ($)
-            </label>
-            <div className="grid grid-cols-2 gap-2">
+            <p className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
+              Price range
+            </p>
+            <div className="grid grid-cols-2 gap-2.5">
               <input
                 type="number"
                 placeholder="Min"
                 value={minPrice}
                 onChange={(e) => setMinPrice(e.target.value)}
-                className="w-full px-3 py-1.5 rounded-lg border border-border bg-background text-xs text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-amber-500/30"
+                onBlur={handlePriceApply}
+                className="w-full h-11 px-3.5 rounded-[12px] border border-border bg-background text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring/30"
               />
               <input
                 type="number"
                 placeholder="Max"
                 value={maxPrice}
                 onChange={(e) => setMaxPrice(e.target.value)}
-                className="w-full px-3 py-1.5 rounded-lg border border-border bg-background text-xs text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-amber-500/30"
+                onBlur={handlePriceApply}
+                className="w-full h-11 px-3.5 rounded-[12px] border border-border bg-background text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring/30"
               />
             </div>
-            <button
-              type="button"
-              onClick={handlePriceApply}
-              className="w-full py-2 rounded-xl border border-amber-500/30 bg-amber-500/10 text-amber-700 dark:text-amber-300 text-xs font-bold hover:bg-amber-500/20 transition-colors cursor-pointer"
-            >
-              Apply Price Bounds
-            </button>
+            {(minPrice || maxPrice) && (
+              <button
+                type="button"
+                onClick={handlePriceApply}
+                className="w-full py-2 rounded-full bg-secondary text-secondary-foreground text-xs font-semibold hover:bg-accent hover:text-accent-foreground transition-colors cursor-pointer"
+              >
+                Apply price range
+              </button>
+            )}
           </div>
-        </div>
 
-        {/* Main Content Area */}
-        <div className="lg:col-span-3 space-y-6">
-          {/* Active Filter Chips & Sort Controls */}
-          <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 py-2 border-b border-border/80">
-            <div className="flex items-center gap-2">
-              <span className="text-sm font-semibold text-foreground">
-                {loading ? "Searching..." : `${totalCount} Equipment Items Available`}
-              </span>
-              {(search || category !== "All" || rentalType !== "All" || minPrice || maxPrice) && (
-                <button
-                  type="button"
-                  onClick={handleResetFilters}
-                  className="text-xs text-amber-600 dark:text-amber-400 hover:underline flex items-center gap-1 font-semibold"
-                >
-                  Clear all
-                </button>
-              )}
-            </div>
+          {/* Sort By */}
+          <div className="space-y-2.5">
+            <p className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
+              Sort by
+            </p>
+            <select
+              value={sort}
+              onChange={(e) => handleSortChange(e.target.value)}
+              className="w-full h-11 px-3.5 rounded-[12px] border border-border bg-background text-sm font-medium text-foreground focus:outline-none focus:ring-2 focus:ring-ring/30 cursor-pointer"
+            >
+              <option value="newest">Recently added</option>
+              <option value="price_asc">Price: Low to High</option>
+              <option value="price_desc">Price: High to Low</option>
+            </select>
+          </div>
+        </aside>
 
-            <div className="flex items-center gap-3 w-full sm:w-auto justify-between sm:justify-end">
-              {/* Mobile Filter Button */}
+        {/* Main Grid Area */}
+        <div className="space-y-6">
+          {/* Top Status & Mobile Filter Bar */}
+          <div className="flex items-center justify-between gap-4">
+            <p className="text-sm font-medium text-muted-foreground">
+              {loading
+                ? "Loading inventory..."
+                : `Showing ${items.length} of ${totalCount} items`}
+            </p>
+
+            <div className="flex items-center gap-2 lg:hidden">
               <button
                 type="button"
                 onClick={() => setMobileFilterOpen(true)}
-                className="lg:hidden flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-border text-xs font-bold text-foreground bg-card"
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full border border-border bg-card text-xs font-semibold text-foreground"
               >
-                <Filter className="w-3.5 h-3.5 text-amber-600" />
+                <Filter className="w-3.5 h-3.5 text-primary" />
                 <span>Filters</span>
               </button>
-
-              {/* Sort Dropdown */}
-              <div className="flex items-center gap-2">
-                <span className="text-xs text-muted-foreground shrink-0 font-medium">
-                  Sort:
-                </span>
-                <select
-                  value={sort}
-                  onChange={(e) => handleSortChange(e.target.value)}
-                  className="px-3 py-1.5 rounded-xl border border-border bg-card text-xs font-bold text-foreground focus:outline-none focus:ring-2 focus:ring-amber-500/30 cursor-pointer"
-                >
-                  <option value="newest">Recently Added</option>
-                  <option value="price_asc">Price: Low to High</option>
-                  <option value="price_desc">Price: High to Low</option>
-                </select>
-              </div>
             </div>
           </div>
 
-          {/* Equipment Grid (Strict 3-Column Layout as required) */}
+          {/* Cards Grid */}
           {loading ? (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
+            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
               {Array.from({ length: 6 }).map((_, i) => (
                 <div
                   key={i}
-                  className="warm-card h-96 rounded-2xl bg-muted/40 animate-pulse"
+                  className="rounded-[20px] h-[340px] bg-card border border-border animate-pulse"
                 />
               ))}
             </div>
           ) : error ? (
-            <div className="text-center py-16 warm-card p-8 space-y-3">
-              <p className="text-sm text-red-500 font-bold">{error}</p>
+            <div className="rounded-[20px] bg-card border border-border p-10 text-center space-y-3">
+              <p className="text-sm text-destructive font-semibold">{error}</p>
               <button
                 type="button"
                 onClick={fetchEquipment}
-                className="px-4 py-2 rounded-xl bg-primary text-primary-foreground text-xs font-semibold"
+                className="px-6 py-2.5 rounded-full bg-primary text-primary-foreground text-xs font-semibold cursor-pointer"
               >
                 Retry
               </button>
             </div>
           ) : items.length === 0 ? (
-            <div className="warm-card p-12 text-center space-y-4 rounded-3xl">
-              <div className="w-16 h-16 rounded-2xl bg-amber-500/10 text-amber-600 border border-amber-500/20 flex items-center justify-center mx-auto">
-                <PackageOpen className="w-8 h-8" />
+            <div className="rounded-[24px] bg-card border border-border p-12 text-center space-y-4">
+              <div className="w-14 h-14 rounded-2xl bg-accent text-accent-foreground flex items-center justify-center mx-auto">
+                <PackageOpen className="w-7 h-7" />
               </div>
-              <h3 className="text-lg font-bold text-foreground">
-                No Equipment Matches Your Criteria
+              <h3 className="font-heading text-xl font-bold text-foreground">
+                No equipment matches your filters
               </h3>
-              <p className="text-xs sm:text-sm text-muted-foreground max-w-sm mx-auto leading-relaxed">
-                Try loosening your filters, selecting a different industry category, or
-                resetting your search query.
+              <p className="text-sm text-muted-foreground max-w-sm mx-auto">
+                Try clearing filters, choosing a different industry category, or broadening your search.
               </p>
               <button
                 type="button"
                 onClick={handleResetFilters}
-                className="px-5 py-2.5 rounded-xl bg-primary text-primary-foreground text-xs font-bold hover:bg-amber-700 transition-colors"
+                className="px-6 py-2.5 rounded-full bg-primary text-primary-foreground text-sm font-semibold cursor-pointer"
               >
-                Reset All Filters
+                Reset all filters
               </button>
             </div>
           ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
+            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
               {items.map((item) => (
                 <div key={item._id} className="h-full">
                   <EquipmentCard item={item} />
@@ -455,53 +450,46 @@ function EquipmentCatalog() {
             </div>
           )}
 
-          {/* Server-Side Pagination Controls */}
+          {/* Circular Pill Pagination */}
           {totalPages > 1 && (
-            <div className="flex items-center justify-between border-t border-border pt-6 mt-8">
-              <div className="text-xs text-muted-foreground font-medium">
-                Page <span className="font-bold text-foreground">{page}</span> of{" "}
-                <span className="font-bold text-foreground">{totalPages}</span>
-              </div>
+            <div className="flex items-center justify-center gap-2 pt-6">
+              <button
+                type="button"
+                disabled={page <= 1}
+                onClick={() => handlePageChange(page - 1)}
+                className="w-10 h-10 rounded-full border border-border bg-card text-foreground flex items-center justify-center disabled:opacity-40 disabled:cursor-not-allowed hover:bg-muted transition-colors cursor-pointer"
+                aria-label="Previous Page"
+              >
+                <ChevronLeft className="w-4 h-4" />
+              </button>
 
-              <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  disabled={page <= 1}
-                  onClick={() => handlePageChange(page - 1)}
-                  className="p-2 rounded-xl border border-border bg-card text-foreground disabled:opacity-40 disabled:cursor-not-allowed hover:bg-muted transition-colors cursor-pointer"
-                  aria-label="Previous Page"
-                >
-                  <ChevronLeft className="w-4 h-4" />
-                </button>
+              {Array.from({ length: totalPages }).map((_, pIdx) => {
+                const pageNum = pIdx + 1;
+                return (
+                  <button
+                    key={pageNum}
+                    type="button"
+                    onClick={() => handlePageChange(pageNum)}
+                    className={`w-10 h-10 rounded-full text-[13px] font-semibold transition-all cursor-pointer ${
+                      page === pageNum
+                        ? "bg-primary text-primary-foreground"
+                        : "border border-border bg-card text-foreground hover:bg-muted"
+                    }`}
+                  >
+                    {pageNum}
+                  </button>
+                );
+              })}
 
-                {Array.from({ length: totalPages }).map((_, pIdx) => {
-                  const pageNum = pIdx + 1;
-                  return (
-                    <button
-                      key={pageNum}
-                      type="button"
-                      onClick={() => handlePageChange(pageNum)}
-                      className={`w-8 h-8 rounded-xl text-xs font-bold transition-all cursor-pointer ${
-                        page === pageNum
-                          ? "bg-primary text-primary-foreground shadow-sm"
-                          : "border border-border bg-card text-muted-foreground hover:text-foreground hover:bg-muted"
-                      }`}
-                    >
-                      {pageNum}
-                    </button>
-                  );
-                })}
-
-                <button
-                  type="button"
-                  disabled={page >= totalPages}
-                  onClick={() => handlePageChange(page + 1)}
-                  className="p-2 rounded-xl border border-border bg-card text-foreground disabled:opacity-40 disabled:cursor-not-allowed hover:bg-muted transition-colors cursor-pointer"
-                  aria-label="Next Page"
-                >
-                  <ChevronRight className="w-4 h-4" />
-                </button>
-              </div>
+              <button
+                type="button"
+                disabled={page >= totalPages}
+                onClick={() => handlePageChange(page + 1)}
+                className="w-10 h-10 rounded-full border border-border bg-card text-foreground flex items-center justify-center disabled:opacity-40 disabled:cursor-not-allowed hover:bg-muted transition-colors cursor-pointer"
+                aria-label="Next Page"
+              >
+                <ChevronRight className="w-4 h-4" />
+              </button>
             </div>
           )}
         </div>
@@ -511,36 +499,35 @@ function EquipmentCatalog() {
       {mobileFilterOpen && (
         <div className="fixed inset-0 z-50 flex lg:hidden">
           <div
-            className="fixed inset-0 bg-stone-950/60 backdrop-blur-xs"
+            className="fixed inset-0 bg-[#0A120E]/70 backdrop-blur-xs"
             onClick={() => setMobileFilterOpen(false)}
           />
           <div className="relative ml-auto w-full max-w-xs bg-card border-l border-border p-6 shadow-2xl flex flex-col justify-between overflow-y-auto">
             <div className="space-y-6">
               <div className="flex items-center justify-between border-b border-border pb-3">
-                <div className="flex items-center gap-2 text-sm font-bold text-foreground">
-                  <SlidersHorizontal className="w-4 h-4 text-amber-600" />
-                  <span>Filter Equipment</span>
+                <div className="flex items-center gap-2 font-heading text-base font-bold text-foreground">
+                  <SlidersHorizontal className="w-4 h-4 text-primary" />
+                  <span>Filter &amp; refine</span>
                 </div>
                 <button
                   type="button"
                   onClick={() => setMobileFilterOpen(false)}
-                  className="p-1 rounded-lg text-muted-foreground hover:text-foreground"
+                  className="w-8 h-8 rounded-full bg-muted flex items-center justify-center text-foreground"
                 >
-                  <X className="w-5 h-5" />
+                  <X className="w-4 h-4" />
                 </button>
               </div>
 
-              {/* Category */}
               <div className="space-y-2">
-                <label className="text-xs font-bold uppercase text-muted-foreground">
+                <label className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
                   Category
                 </label>
                 <select
                   value={category}
                   onChange={(e) => handleCategorySelect(e.target.value)}
-                  className="w-full px-3 py-2 rounded-xl border border-border bg-background text-sm text-foreground"
+                  className="w-full h-11 px-3.5 rounded-[12px] border border-border bg-background text-sm text-foreground"
                 >
-                  <option value="All">All Categories</option>
+                  <option value="All">All categories</option>
                   {CATEGORIES.map((c) => (
                     <option key={c.name} value={c.name}>
                       {c.name}
@@ -549,17 +536,16 @@ function EquipmentCatalog() {
                 </select>
               </div>
 
-              {/* Rental Type */}
               <div className="space-y-2">
-                <label className="text-xs font-bold uppercase text-muted-foreground">
-                  Rental Horizon
+                <label className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
+                  Rental type
                 </label>
                 <select
                   value={rentalType}
                   onChange={(e) => handleRentalTypeSelect(e.target.value)}
-                  className="w-full px-3 py-2 rounded-xl border border-border bg-background text-sm text-foreground"
+                  className="w-full h-11 px-3.5 rounded-[12px] border border-border bg-background text-sm text-foreground"
                 >
-                  <option value="All">All Horizons</option>
+                  <option value="All">All types</option>
                   {RENTAL_TYPES.map((t) => (
                     <option key={t} value={t}>
                       {t}
@@ -568,10 +554,24 @@ function EquipmentCatalog() {
                 </select>
               </div>
 
-              {/* Price Bounds */}
               <div className="space-y-2">
-                <label className="text-xs font-bold uppercase text-muted-foreground">
-                  Price Bounds ($)
+                <label className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
+                  Sort by
+                </label>
+                <select
+                  value={sort}
+                  onChange={(e) => handleSortChange(e.target.value)}
+                  className="w-full h-11 px-3.5 rounded-[12px] border border-border bg-background text-sm text-foreground"
+                >
+                  <option value="newest">Recently added</option>
+                  <option value="price_asc">Price: Low to High</option>
+                  <option value="price_desc">Price: High to Low</option>
+                </select>
+              </div>
+
+              <div className="space-y-2">
+                <label className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
+                  Price range
                 </label>
                 <div className="grid grid-cols-2 gap-2">
                   <input
@@ -579,14 +579,14 @@ function EquipmentCatalog() {
                     placeholder="Min"
                     value={minPrice}
                     onChange={(e) => setMinPrice(e.target.value)}
-                    className="w-full px-3 py-1.5 rounded-lg border border-border bg-background text-xs"
+                    className="w-full h-11 px-3 rounded-[12px] border border-border bg-background text-sm"
                   />
                   <input
                     type="number"
                     placeholder="Max"
                     value={maxPrice}
                     onChange={(e) => setMaxPrice(e.target.value)}
-                    className="w-full px-3 py-1.5 rounded-lg border border-border bg-background text-xs"
+                    className="w-full h-11 px-3 rounded-[12px] border border-border bg-background text-sm"
                   />
                 </div>
               </div>
@@ -599,9 +599,9 @@ function EquipmentCatalog() {
                   handlePriceApply();
                   setMobileFilterOpen(false);
                 }}
-                className="w-full py-2.5 rounded-xl bg-primary text-primary-foreground font-semibold text-sm"
+                className="w-full py-3 rounded-full bg-primary text-primary-foreground font-semibold text-sm"
               >
-                Apply Filters
+                Apply filters
               </button>
               <button
                 type="button"
@@ -609,9 +609,9 @@ function EquipmentCatalog() {
                   handleResetFilters();
                   setMobileFilterOpen(false);
                 }}
-                className="w-full py-2 rounded-xl border border-border text-xs font-bold text-muted-foreground hover:bg-muted"
+                className="w-full py-3 rounded-full border border-border text-sm font-semibold text-muted-foreground hover:bg-muted"
               >
-                Reset All
+                Reset
               </button>
             </div>
           </div>

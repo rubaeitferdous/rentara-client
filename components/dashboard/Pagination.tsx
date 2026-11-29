@@ -10,10 +10,10 @@ export default function Pagination({ page, totalPages, onChange }: PaginationPro
   if (totalPages <= 1) return null;
 
   return (
-    <div className="flex items-center justify-between border-t border-border pt-4 mt-4">
+    <div className="flex items-center justify-between pt-4 mt-4">
       <span className="text-xs text-muted-foreground font-medium">
-        Page <span className="font-bold text-foreground">{page}</span> of{" "}
-        <span className="font-bold text-foreground">{totalPages}</span>
+        Page <span className="font-semibold text-foreground">{page}</span> of{" "}
+        <span className="font-semibold text-foreground">{totalPages}</span>
       </span>
 
       <div className="flex items-center gap-1.5">
@@ -21,7 +21,7 @@ export default function Pagination({ page, totalPages, onChange }: PaginationPro
           type="button"
           disabled={page <= 1}
           onClick={() => onChange(page - 1)}
-          className="p-1.5 rounded-lg border border-border bg-card text-foreground disabled:opacity-40 disabled:cursor-not-allowed hover:bg-muted transition-colors cursor-pointer"
+          className="w-9 h-9 rounded-full border border-border bg-card text-foreground flex items-center justify-center disabled:opacity-40 disabled:cursor-not-allowed hover:bg-muted transition-colors cursor-pointer"
           aria-label="Previous Page"
         >
           <ChevronLeft className="w-4 h-4" />
@@ -34,10 +34,10 @@ export default function Pagination({ page, totalPages, onChange }: PaginationPro
               key={num}
               type="button"
               onClick={() => onChange(num)}
-              className={`w-7 h-7 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+              className={`w-9 h-9 rounded-full text-xs font-semibold transition-all cursor-pointer ${
                 page === num
-                  ? "bg-primary text-primary-foreground shadow-xs"
-                  : "border border-border bg-card text-muted-foreground hover:text-foreground hover:bg-muted"
+                  ? "bg-primary text-primary-foreground"
+                  : "border border-border bg-card text-foreground hover:bg-muted"
               }`}
             >
               {num}
@@ -49,7 +49,7 @@ export default function Pagination({ page, totalPages, onChange }: PaginationPro
           type="button"
           disabled={page >= totalPages}
           onClick={() => onChange(page + 1)}
-          className="p-1.5 rounded-lg border border-border bg-card text-foreground disabled:opacity-40 disabled:cursor-not-allowed hover:bg-muted transition-colors cursor-pointer"
+          className="w-9 h-9 rounded-full border border-border bg-card text-foreground flex items-center justify-center disabled:opacity-40 disabled:cursor-not-allowed hover:bg-muted transition-colors cursor-pointer"
           aria-label="Next Page"
         >
           <ChevronRight className="w-4 h-4" />

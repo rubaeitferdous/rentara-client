@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import Image from "next/image";
 import { useApi } from "@/hooks/useApi";
 import DataTable, { Column } from "@/components/dashboard/DataTable";
 import StatusBadge from "@/components/dashboard/StatusBadge";
@@ -11,7 +10,6 @@ import InvoiceModal from "@/components/dashboard/InvoiceModal";
 import Loader from "@/components/Loader";
 import { formatDate } from "@/lib/utils";
 import type { Booking, Paged } from "@/types";
-import { Layers, ArrowRight, ExternalLink, Receipt } from "lucide-react";
 
 export default function AdminRentalsPage() {
   const [page, setPage] = useState(1);
@@ -27,78 +25,48 @@ export default function AdminRentalsPage() {
     {
       header: "Transaction",
       render: (b) => (
-        <div className="space-y-0.5">
-          <span className="font-mono text-xs font-bold text-foreground">
-            #{b._id.slice(-8).toUpperCase()}
-          </span>
-          <p className="text-[11px] text-muted-foreground">
-            {formatDate(b.createdAt)}
-          </p>
-        </div>
+        <span className="inline-flex items-center justify-center px-3 py-1.5 rounded-full border border-border bg-card text-xs font-semibold text-foreground">
+          {b._id.slice(-4).toUpperCase()}
+        </span>
       ),
     },
     {
       header: "Equipment",
       render: (b) => (
-        <div className="flex items-center gap-3">
-          <div className="relative w-10 h-10 rounded-xl overflow-hidden bg-muted border border-border shrink-0">
-            {b.equipmentImage ? (
-              <Image src={b.equipmentImage} alt={b.equipmentName} fill className="object-cover" sizes="40px" unoptimized />
-            ) : (
-              <div className="w-full h-full flex items-center justify-center text-muted-foreground text-xs font-bold">
-                GEAR
-              </div>
-            )}
-          </div>
-          <div>
-            <Link
-              href={`/equipment/${b.equipmentId}`}
-              className="font-bold text-foreground hover:text-amber-600 transition-colors line-clamp-1 inline-flex items-center gap-1 group"
-            >
-              <span>{b.equipmentName}</span>
-              <ExternalLink className="w-3 h-3 opacity-0 group-hover:opacity-100 transition-opacity shrink-0" />
-            </Link>
-            <p className="text-xs text-muted-foreground">Qty: {b.quantity}</p>
-          </div>
-        </div>
+        <Link
+          href={`/equipment/${b.equipmentId}`}
+          className="text-sm font-medium text-foreground hover:text-primary transition-colors line-clamp-1"
+        >
+          {b.equipmentName}
+        </Link>
       ),
     },
     {
-      header: "Transacting Parties",
+      header: "Parties",
       render: (b) => (
-        <div className="space-y-1 text-xs">
-          <div>
-            <span className="text-[10px] uppercase font-bold text-muted-foreground">Renter: </span>
-            <span className="font-semibold text-foreground">{b.customerName}</span>
-            <span className="text-muted-foreground text-[11px] block">{b.customerEmail}</span>
-          </div>
-          <div>
-            <span className="text-[10px] uppercase font-bold text-muted-foreground">Owner: </span>
-            <span className="font-semibold text-foreground">{b.ownerName}</span>
-            <span className="text-muted-foreground text-[11px] block">{b.ownerEmail}</span>
-          </div>
-        </div>
+        <span className="text-sm text-foreground whitespace-nowrap">
+          R: {b.customerName?.split(" ")[0] || "Renter"} · O:{" "}
+          {b.ownerName?.split(" ")[0] || "Owner"}
+        </span>
       ),
     },
     {
-      header: "Rental Duration",
+      header: "Duration",
       render: (b) => {
-        const start = formatDate(b.startDate, { month: "short", day: "numeric" });
-        const end = formatDate(b.endDate, { month: "short", day: "numeric", year: "numeric" });
+        const start = formatDate(b.startDate, { day: "2-digit", month: "short" });
+        const end = formatDate(b.endDate, { day: "2-digit", month: "short" });
         return (
-          <div className="space-y-0.5">
-            <p className="text-xs font-semibold text-foreground">
-              {start} → {end}
-            </p>
-          </div>
+          <span className="text-sm font-medium text-foreground whitespace-nowrap">
+            {start} → {end}
+          </span>
         );
       },
     },
     {
-      header: "Gross Amount",
+      header: "Gross",
       render: (b) => (
-        <span className="font-mono font-extrabold text-foreground text-sm">
-          ${Number(b.totalAmount).toLocaleString(undefined, { minimumFractionDigits: 2 })}
+        <span className="text-sm font-medium text-foreground">
+          ${Number(b.totalAmount).toLocaleString()}
         </span>
       ),
     },
@@ -107,7 +75,7 @@ export default function AdminRentalsPage() {
       render: (b) => <StatusBadge status={b.paymentStatus} />,
     },
     {
-      header: "Rental Status",
+      header: "Status",
       render: (b) => <StatusBadge status={b.bookingStatus} />,
     },
     {
@@ -118,11 +86,9 @@ export default function AdminRentalsPage() {
           <button
             type="button"
             onClick={() => setSelectedInvoice(b)}
-            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-bold border border-border bg-card hover:bg-muted text-foreground transition-all cursor-pointer shadow-xs"
-            title="Inspect Official Receipt"
+            className="px-4 py-1.5 rounded-full text-xs font-semibold border border-border bg-card hover:bg-muted text-foreground transition-colors cursor-pointer"
           >
-            <Receipt className="w-3.5 h-3.5 text-amber-600" />
-            <span>Receipt</span>
+            Receipt
           </button>
         </div>
       ),
@@ -130,28 +96,18 @@ export default function AdminRentalsPage() {
   ];
 
   return (
-    <div className="space-y-6">
-      {/* Header Banner */}
-      <div className="warm-card p-6 rounded-3xl border border-border flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <div className="flex items-center gap-2 text-amber-600 font-bold text-xs uppercase tracking-wider mb-1">
-            <Layers className="w-4 h-4" />
-            <span>Financial & Rental Ledger</span>
-          </div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-foreground">
-            Platform Rental Transactions
-          </h1>
-          <p className="text-xs sm:text-sm text-muted-foreground mt-1">
-            Complete audit trail of all equipment bookings, financial exchanges, and order statuses.
-          </p>
-        </div>
+    <div className="space-y-7">
+      <div className="space-y-1.5">
+        <p className="eyebrow-label">Financial &amp; Rental Ledger</p>
+        <h1 className="font-heading text-3xl sm:text-[34px] font-bold tracking-tight text-foreground leading-none">
+          Global ledger
+        </h1>
       </div>
 
-      {/* Main Content */}
       {loading ? (
         <Loader message="Loading platform transaction ledger..." />
       ) : error ? (
-        <div className="warm-card p-8 text-center rounded-2xl text-rose-600 border border-rose-500/20">
+        <div className="rounded-[20px] bg-card border border-destructive/30 p-8 text-center text-destructive">
           <p className="font-semibold text-sm">Failed to load rentals: {error}</p>
         </div>
       ) : (
@@ -170,7 +126,6 @@ export default function AdminRentalsPage() {
         </>
       )}
 
-      {/* Invoice / Receipt Modal */}
       <InvoiceModal
         booking={selectedInvoice}
         onClose={() => setSelectedInvoice(null)}

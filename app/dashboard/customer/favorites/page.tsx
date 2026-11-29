@@ -11,7 +11,6 @@ import DataTable, { Column } from "@/components/dashboard/DataTable";
 import Loader from "@/components/Loader";
 import { formatDate } from "@/lib/utils";
 import type { Equipment } from "@/types";
-import { Heart, Trash2, ExternalLink, MapPin, Tag, Compass } from "lucide-react";
 
 interface FavoriteItem extends Equipment {
   favoritedAt?: string;
@@ -29,13 +28,13 @@ export default function FavoritesPage() {
 
   const handleRemove = async (equipmentId: string, name: string) => {
     const result = await Swal.fire({
-      title: "Remove from Saved?",
+      title: "Remove from saved?",
       text: `Are you sure you want to remove "${name}" from your saved favorites?`,
       icon: "warning",
       showCancelButton: true,
-      confirmButtonColor: "#d97706",
-      cancelButtonColor: "#6b7280",
-      confirmButtonText: "Yes, Remove",
+      confirmButtonColor: "#1F4D3A",
+      cancelButtonColor: "#5F6B66",
+      confirmButtonText: "Yes, remove",
       cancelButtonText: "Keep",
       background: "var(--card)",
       color: "var(--foreground)",
@@ -58,75 +57,61 @@ export default function FavoritesPage() {
       header: "Equipment",
       render: (item) => (
         <div className="flex items-center gap-3">
-          <div className="relative w-12 h-12 rounded-xl overflow-hidden bg-muted border border-border shrink-0">
+          <div className="relative w-11 h-11 rounded-[10px] overflow-hidden bg-muted shrink-0">
             {item.image ? (
               <Image
                 src={item.image}
                 alt={item.name}
                 fill
                 className="object-cover"
-                sizes="48px"
+                sizes="44px"
                 unoptimized
               />
             ) : (
-              <div className="w-full h-full flex items-center justify-center text-muted-foreground text-xs font-bold">
-                GEAR
+              <div className="w-full h-full flex items-center justify-center bg-[#2F6B52] text-white text-xs font-bold">
+                {item.name.charAt(0)}
               </div>
             )}
           </div>
           <div>
             <Link
               href={`/equipment/${item._id}`}
-              className="font-bold text-foreground hover:text-amber-600 transition-colors line-clamp-1 inline-flex items-center gap-1 group"
+              className="font-semibold text-foreground hover:text-primary transition-colors line-clamp-1"
             >
-              <span>{item.name}</span>
-              <ExternalLink className="w-3.5 h-3.5 opacity-0 group-hover:opacity-100 transition-opacity shrink-0" />
+              {item.name}
             </Link>
-            <div className="flex items-center gap-2 text-xs text-muted-foreground mt-0.5">
-              <span className="flex items-center gap-1">
-                <Tag className="w-3 h-3 text-amber-600" />
-                {item.category}
-              </span>
-              <span>•</span>
-              <span className="flex items-center gap-1">
-                <MapPin className="w-3 h-3" />
-                {item.location}
-              </span>
-            </div>
+            <p className="text-xs text-muted-foreground">{item.location}</p>
           </div>
         </div>
       ),
     },
     {
-      header: "Rental Rate",
+      header: "Rental rate",
       render: (item) => (
-        <div>
-          <span className="font-extrabold text-foreground text-sm font-mono">
-            ${Number(item.price).toLocaleString()}
-          </span>
-          <span className="text-xs text-muted-foreground ml-1">/{item.rentalType.toLowerCase()}</span>
-        </div>
+        <span className="text-sm font-medium text-foreground">
+          ${Number(item.price).toLocaleString()} / {item.rentalType.toLowerCase()}
+        </span>
       ),
     },
     {
       header: "Stock",
       render: (item) => (
-        <span
-          className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-bold ${
-            item.availableQuantity > 0
-              ? "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400"
-              : "bg-rose-500/10 text-rose-700 dark:text-rose-400"
-          }`}
-        >
-          {item.availableQuantity > 0 ? `${item.availableQuantity} in stock` : "Unavailable"}
+        <span className="text-sm font-medium text-foreground">
+          {item.availableQuantity > 0
+            ? `${item.availableQuantity} unit${item.availableQuantity === 1 ? "" : "s"}`
+            : "Unavailable"}
         </span>
       ),
     },
     {
-      header: "Saved On",
+      header: "Saved on",
       render: (item) => (
-        <span className="text-xs text-muted-foreground whitespace-nowrap">
-          {formatDate(item.favoritedAt)}
+        <span className="text-sm text-foreground whitespace-nowrap">
+          {formatDate(item.favoritedAt, {
+            day: "2-digit",
+            month: "short",
+            year: "numeric",
+          })}
         </span>
       ),
     },
@@ -137,19 +122,16 @@ export default function FavoritesPage() {
         <div className="flex items-center justify-end gap-2">
           <Link
             href={`/equipment/${item._id}`}
-            className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-bold border border-border bg-card hover:bg-muted text-foreground transition-colors cursor-pointer"
+            className="px-4 py-1.5 rounded-full text-xs font-semibold border border-border bg-card hover:bg-muted text-foreground transition-colors"
           >
-            <span>Rent Now</span>
-            <ExternalLink className="w-3 h-3" />
+            Rent now
           </Link>
           <button
             type="button"
             onClick={() => handleRemove(item._id, item.name)}
-            className="p-1.5 rounded-lg text-rose-600 hover:bg-rose-500/10 border border-transparent hover:border-rose-500/20 transition-all cursor-pointer"
-            title="Remove from favorites"
-            aria-label="Remove from favorites"
+            className="px-4 py-1.5 rounded-full text-xs font-semibold border border-border bg-card hover:bg-[#FBE3E0] hover:text-[#A52A1D] hover:border-[#FBE3E0] text-foreground transition-colors cursor-pointer"
           >
-            <Trash2 className="w-4 h-4" />
+            Remove
           </button>
         </div>
       ),
@@ -157,36 +139,27 @@ export default function FavoritesPage() {
   ];
 
   return (
-    <div className="space-y-6">
-      {/* Header Banner */}
-      <div className="warm-card p-6 rounded-3xl border border-border flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <div className="flex items-center gap-2 text-rose-500 font-bold text-xs uppercase tracking-wider mb-1">
-            <Heart className="w-4 h-4 fill-rose-500" />
-            <span>Saved Catalog</span>
-          </div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-foreground">
-            My Saved Favorites
+    <div className="space-y-7">
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div className="space-y-1.5">
+          <p className="eyebrow-label">Saved Catalog</p>
+          <h1 className="font-heading text-3xl sm:text-[34px] font-bold tracking-tight text-foreground leading-none">
+            Saved favorites
           </h1>
-          <p className="text-xs sm:text-sm text-muted-foreground mt-1">
-            Keep track of gear you want to rent later or compare specifications.
-          </p>
         </div>
 
         <Link
           href="/equipment"
-          className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-primary text-primary-foreground text-xs font-bold shadow-md hover:bg-primary/90 transition-all cursor-pointer self-start sm:self-auto shrink-0"
+          className="inline-flex items-center justify-center px-6 py-3 rounded-full bg-primary text-primary-foreground text-sm font-semibold hover:opacity-90 transition-opacity self-start sm:self-auto shrink-0"
         >
-          <Compass className="w-4 h-4" />
-          <span>Explore Equipment</span>
+          Explore equipment
         </Link>
       </div>
 
-      {/* Main Content */}
       {loading ? (
         <Loader message="Loading your saved equipment..." />
       ) : error ? (
-        <div className="warm-card p-8 text-center rounded-2xl text-rose-600 border border-rose-500/20">
+        <div className="rounded-[20px] bg-card border border-destructive/30 p-8 text-center text-destructive">
           <p className="font-semibold text-sm">Failed to load favorites: {error}</p>
         </div>
       ) : (

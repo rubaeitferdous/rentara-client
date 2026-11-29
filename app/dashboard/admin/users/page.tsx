@@ -7,18 +7,10 @@ import toast from "react-hot-toast";
 import { api } from "@/lib/api";
 import { useApi } from "@/hooks/useApi";
 import DataTable, { Column } from "@/components/dashboard/DataTable";
+import StatusBadge from "@/components/dashboard/StatusBadge";
 import Loader from "@/components/Loader";
 import { formatDate } from "@/lib/utils";
 import type { UserRecord, Role } from "@/types";
-import {
-  Users,
-  Shield,
-  ShieldAlert,
-  Trash2,
-  Search,
-  UserCheck,
-  Calendar,
-} from "lucide-react";
 
 export default function AdminUsersPage() {
   const { data: initialData, loading, error } = useApi<UserRecord[]>("/users");
@@ -31,15 +23,19 @@ export default function AdminUsersPage() {
     }
   }, [initialData]);
 
-  const handleRoleChange = async (userId: string, userName: string, newRole: Role) => {
+  const handleRoleChange = async (
+    userId: string,
+    userName: string,
+    newRole: Role
+  ) => {
     const result = await Swal.fire({
-      title: "Update Account Role?",
+      title: "Update account role?",
       text: `Change permission tier for ${userName} to "${newRole.toUpperCase()}"?`,
       icon: "question",
       showCancelButton: true,
-      confirmButtonColor: "#d97706",
-      cancelButtonColor: "#6b7280",
-      confirmButtonText: "Yes, Update",
+      confirmButtonColor: "#1F4D3A",
+      cancelButtonColor: "#5F6B66",
+      confirmButtonText: "Yes, update",
       cancelButtonText: "Cancel",
       background: "var(--card)",
       color: "var(--foreground)",
@@ -64,13 +60,13 @@ export default function AdminUsersPage() {
 
   const handleDeleteUser = async (userId: string, userName: string) => {
     const result = await Swal.fire({
-      title: "Delete User Account?",
+      title: "Delete user account?",
       text: `Permanently delete account for "${userName}"? This will terminate their access and data.`,
       icon: "warning",
       showCancelButton: true,
-      confirmButtonColor: "#dc2626",
-      cancelButtonColor: "#6b7280",
-      confirmButtonText: "Yes, Delete",
+      confirmButtonColor: "#C0392B",
+      cancelButtonColor: "#5F6B66",
+      confirmButtonText: "Yes, delete",
       cancelButtonText: "Cancel",
       background: "var(--card)",
       color: "var(--foreground)",
@@ -99,64 +95,57 @@ export default function AdminUsersPage() {
 
   const columns: Column<UserRecord>[] = [
     {
-      header: "User Account",
+      header: "User account",
       render: (u) => (
         <div className="flex items-center gap-3">
-          <div className="relative w-10 h-10 rounded-full overflow-hidden bg-amber-500/10 text-amber-600 border border-border shrink-0 flex items-center justify-center font-bold text-xs">
+          <div className="relative w-11 h-11 rounded-[10px] overflow-hidden bg-[#2F6B52] text-white shrink-0 flex items-center justify-center font-heading font-bold text-sm">
             {u.image ? (
-              <Image src={u.image} alt={u.name} fill className="object-cover" sizes="40px" unoptimized />
+              <Image
+                src={u.image}
+                alt={u.name}
+                fill
+                className="object-cover"
+                sizes="44px"
+                unoptimized
+              />
             ) : (
               <span>{u.name?.slice(0, 2).toUpperCase() || "US"}</span>
             )}
           </div>
           <div>
-            <p className="font-bold text-foreground line-clamp-1">{u.name}</p>
+            <p className="font-semibold text-foreground line-clamp-1">{u.name}</p>
             <p className="text-xs text-muted-foreground">{u.email}</p>
           </div>
         </div>
       ),
     },
     {
-      header: "Current Role",
-      render: (u) => {
-        const badgeColors: Record<Role, string> = {
-          admin: "bg-purple-500/10 text-purple-700 dark:text-purple-400 border-purple-500/20",
-          owner: "bg-amber-500/10 text-amber-700 dark:text-amber-400 border-amber-500/20",
-          customer: "bg-blue-500/10 text-blue-700 dark:text-blue-400 border-blue-500/20",
-        };
-        const role = (u.role || "customer") as Role;
-        return (
-          <span
-            className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold border capitalize ${
-              badgeColors[role] || "bg-muted text-muted-foreground"
-            }`}
-          >
-            {role === "admin" && <ShieldAlert className="w-3 h-3" />}
-            {role === "owner" && <UserCheck className="w-3 h-3" />}
-            {role}
-          </span>
-        );
-      },
+      header: "Current role",
+      render: (u) => <StatusBadge status={u.role || "customer"} />,
     },
     {
-      header: "Joined Date",
+      header: "Joined",
       render: (u) => (
-        <span className="text-xs text-muted-foreground whitespace-nowrap">
-          {formatDate(u.createdAt)}
+        <span className="text-sm text-foreground whitespace-nowrap">
+          {formatDate(u.createdAt, {
+            day: "2-digit",
+            month: "short",
+            year: "numeric",
+          })}
         </span>
       ),
     },
     {
-      header: "Modify Role",
+      header: "Modify role",
       render: (u) => (
         <select
           value={u.role || "customer"}
           onChange={(e) => handleRoleChange(u._id, u.name, e.target.value as Role)}
-          className="text-xs font-semibold px-2.5 py-1.5 rounded-lg border border-border bg-card text-foreground cursor-pointer focus:outline-hidden focus:ring-2 focus:ring-amber-500"
+          className="text-sm font-medium px-3 py-1.5 rounded-[10px] border border-border bg-background text-foreground cursor-pointer focus:outline-none focus:ring-2 focus:ring-ring/30"
         >
           <option value="customer">Customer</option>
           <option value="owner">Owner</option>
-          <option value="admin">Administrator</option>
+          <option value="admin">Admin</option>
         </select>
       ),
     },
@@ -168,11 +157,9 @@ export default function AdminUsersPage() {
           <button
             type="button"
             onClick={() => handleDeleteUser(u._id, u.name)}
-            className="p-1.5 rounded-lg text-rose-600 hover:bg-rose-500/10 border border-transparent hover:border-rose-500/20 transition-all cursor-pointer"
-            title="Delete User"
-            aria-label="Delete User"
+            className="px-4 py-1.5 rounded-full text-xs font-semibold border border-border bg-card hover:bg-[#FBE3E0] hover:text-[#A52A1D] hover:border-[#FBE3E0] text-foreground transition-colors cursor-pointer"
           >
-            <Trash2 className="w-4 h-4" />
+            Delete
           </button>
         </div>
       ),
@@ -181,38 +168,28 @@ export default function AdminUsersPage() {
 
   return (
     <div className="space-y-6">
-      {/* Header Banner */}
-      <div className="warm-card p-6 rounded-3xl border border-border flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <div className="flex items-center gap-2 text-amber-600 font-bold text-xs uppercase tracking-wider mb-1">
-            <Users className="w-4 h-4" />
-            <span>Platform Governance</span>
-          </div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-foreground">
-            User Management & Roles
-          </h1>
-          <p className="text-xs sm:text-sm text-muted-foreground mt-1">
-            Review user identities, assign operational privileges, and moderate access.
-          </p>
-        </div>
-
-        <div className="relative w-full sm:w-64">
-          <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
-          <input
-            type="text"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search users..."
-            className="w-full pl-9 pr-3 py-2 text-xs rounded-xl border border-border bg-card text-foreground placeholder:text-muted-foreground focus:outline-hidden focus:ring-2 focus:ring-amber-500"
-          />
-        </div>
+      <div className="space-y-1.5">
+        <p className="eyebrow-label">Platform Governance</p>
+        <h1 className="font-heading text-3xl sm:text-[34px] font-bold tracking-tight text-foreground leading-none">
+          Manage users
+        </h1>
       </div>
 
-      {/* Main Content */}
+      {/* Pill Search Input */}
+      <div className="max-w-[420px]">
+        <input
+          type="text"
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          placeholder="Search users..."
+          className="w-full h-11 px-5 rounded-full border border-border bg-card text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring/30"
+        />
+      </div>
+
       {loading ? (
         <Loader message="Loading registered users..." />
       ) : error ? (
-        <div className="warm-card p-8 text-center rounded-2xl text-rose-600 border border-rose-500/20">
+        <div className="rounded-[20px] bg-card border border-destructive/30 p-8 text-center text-destructive">
           <p className="font-semibold text-sm">Failed to load users: {error}</p>
         </div>
       ) : (

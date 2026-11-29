@@ -12,39 +12,47 @@ import StatusBadge from "@/components/dashboard/StatusBadge";
 import Pagination from "@/components/dashboard/Pagination";
 import InvoiceModal from "@/components/dashboard/InvoiceModal";
 import Loader from "@/components/Loader";
-import { formatDate, calculateRentalDays } from "@/lib/utils";
+import { formatDate } from "@/lib/utils";
 import type { Booking, Paged } from "@/types";
-import {
-  CalendarDays,
-  ExternalLink,
-  Compass,
-  FileText,
-  Ban,
-  Receipt,
-} from "lucide-react";
 
 export default function MyRentalsPage() {
   const [page, setPage] = useState(1);
+  const [statusFilter, setStatusFilter] = useState<
+    "all" | "upcoming" | "active" | "completed"
+  >("all");
   const { data, loading, error, reload } = useApi<Paged<Booking>>(
     `/bookings/my?page=${page}&limit=8`
   );
   const [selectedInvoice, setSelectedInvoice] = useState<Booking | null>(null);
 
-  const bookings = data?.items || [];
+  const rawBookings = data?.items || [];
   const totalPages = data?.totalPages || 1;
+  const todayStr = new Date().toISOString().slice(0, 10);
+
+  const bookings = rawBookings.filter((b) => {
+    if (statusFilter === "all") return true;
+    if (statusFilter === "completed") return b.bookingStatus === "completed";
+    if (statusFilter === "upcoming") {
+      return b.bookingStatus === "confirmed" && b.startDate > todayStr;
+    }
+    if (statusFilter === "active") {
+      return b.bookingStatus === "confirmed" && b.startDate <= todayStr;
+    }
+    return true;
+  });
 
   const handleCancelBooking = async (booking: Booking) => {
     const result = await Swal.fire({
-      title: "Cancel Rental Reservation?",
+      title: "Cancel rental reservation?",
       text: `Are you sure you want to cancel your rental of "${booking.equipmentName}"?`,
       icon: "warning",
       input: "text",
       inputPlaceholder: "Optional reason for cancellation...",
       showCancelButton: true,
-      confirmButtonColor: "#dc2626",
-      cancelButtonColor: "#6b7280",
-      confirmButtonText: "Yes, Cancel Booking",
-      cancelButtonText: "Keep Active",
+      confirmButtonColor: "#C0392B",
+      cancelButtonColor: "#5F6B66",
+      confirmButtonText: "Yes, cancel booking",
+      cancelButtonText: "Keep active",
       background: "var(--card)",
       color: "var(--foreground)",
     });
@@ -54,7 +62,9 @@ export default function MyRentalsPage() {
     try {
       await api(`/bookings/${booking._id}/cancel`, {
         method: "PATCH",
-        body: JSON.stringify({ reason: result.value || "Customer cancellation" }),
+        body: JSON.stringify({
+          reason: result.value || "Customer cancellation",
+        }),
       });
       toast.success("Rental booking cancelled.");
       reload();
@@ -69,59 +79,53 @@ export default function MyRentalsPage() {
       header: "Equipment",
       render: (b) => (
         <div className="flex items-center gap-3">
-          <div className="relative w-12 h-12 rounded-xl overflow-hidden bg-muted border border-border shrink-0">
+          <div className="relative w-11 h-11 rounded-[10px] overflow-hidden bg-muted shrink-0">
             {b.equipmentImage ? (
               <Image
                 src={b.equipmentImage}
                 alt={b.equipmentName}
                 fill
                 className="object-cover"
-                sizes="48px"
+                sizes="44px"
                 unoptimized
               />
             ) : (
-              <div className="w-full h-full flex items-center justify-center text-muted-foreground text-xs font-bold">
-                GEAR
+              <div className="w-full h-full flex items-center justify-center bg-[#2F6B52] text-white text-xs font-bold">
+                {b.equipmentName.charAt(0)}
               </div>
             )}
           </div>
           <div>
             <Link
               href={`/equipment/${b.equipmentId}`}
-              className="font-bold text-foreground hover:text-amber-600 transition-colors line-clamp-1 inline-flex items-center gap-1 group"
+              className="font-semibold text-foreground hover:text-primary transition-colors line-clamp-1"
             >
-              <span>{b.equipmentName}</span>
-              <ExternalLink className="w-3.5 h-3.5 opacity-0 group-hover:opacity-100 transition-opacity shrink-0" />
+              {b.equipmentName}
             </Link>
-            <p className="text-xs text-muted-foreground">Owner: {b.ownerName || b.ownerEmail}</p>
+            <p className="text-xs text-muted-foreground">
+              {b.ownerName || b.ownerEmail}
+            </p>
           </div>
         </div>
       ),
     },
     {
-      header: "Rental Window",
+      header: "Rental window",
       render: (b) => {
-        const start = formatDate(b.startDate);
-        const end = formatDate(b.endDate);
-        const days = calculateRentalDays(b.startDate, b.endDate);
-
+        const start = formatDate(b.startDate, { day: "2-digit", month: "short" });
+        const end = formatDate(b.endDate, { day: "2-digit", month: "short" });
         return (
-          <div className="space-y-0.5">
-            <p className="text-xs font-semibold text-foreground">
-              {start} → {end}
-            </p>
-            <span className="text-[11px] font-medium text-amber-700 dark:text-amber-400 bg-amber-500/10 px-2 py-0.5 rounded-md inline-block">
-              {days} {days === 1 ? "day" : "days"} (Qty: {b.quantity})
-            </span>
-          </div>
+          <span className="text-sm font-medium text-foreground whitespace-nowrap">
+            {start} → {end}
+          </span>
         );
       },
     },
     {
-      header: "Total Cost",
+      header: "Total",
       render: (b) => (
-        <span className="font-extrabold text-foreground text-sm font-mono">
-          ${Number(b.totalAmount).toLocaleString(undefined, { minimumFractionDigits: 2 })}
+        <span className="font-medium text-foreground text-sm">
+          ${Number(b.totalAmount).toLocaleString()}
         </span>
       ),
     },
@@ -130,14 +134,18 @@ export default function MyRentalsPage() {
       render: (b) => <StatusBadge status={b.paymentStatus} />,
     },
     {
-      header: "Rental Status",
+      header: "Status",
       render: (b) => <StatusBadge status={b.bookingStatus} />,
     },
     {
-      header: "Booked On",
+      header: "Booked on",
       render: (b) => (
-        <span className="text-xs text-muted-foreground whitespace-nowrap">
-          {formatDate(b.createdAt)}
+        <span className="text-sm text-foreground whitespace-nowrap">
+          {formatDate(b.createdAt, {
+            day: "2-digit",
+            month: "short",
+            year: "numeric",
+          })}
         </span>
       ),
     },
@@ -145,72 +153,81 @@ export default function MyRentalsPage() {
       header: "Actions",
       className: "text-right",
       render: (b) => (
-        <div className="flex items-center justify-end gap-1.5">
+        <div className="flex items-center justify-end gap-2">
           <button
             type="button"
             onClick={() => setSelectedInvoice(b)}
-            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-bold border border-border bg-card hover:bg-muted text-foreground transition-all cursor-pointer shadow-xs"
-            title="View official receipt"
+            className="px-4 py-1.5 rounded-full text-xs font-semibold border border-border bg-card hover:bg-muted text-foreground transition-colors cursor-pointer"
           >
-            <Receipt className="w-3.5 h-3.5 text-amber-600" />
-            <span>Receipt</span>
+            Receipt
           </button>
 
           {b.bookingStatus === "confirmed" && (
             <button
               type="button"
               onClick={() => handleCancelBooking(b)}
-              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-bold text-rose-600 hover:bg-rose-500/10 border border-transparent hover:border-rose-500/20 transition-all cursor-pointer"
-              title="Cancel upcoming rental"
+              className="px-4 py-1.5 rounded-full text-xs font-semibold border border-border bg-card hover:bg-[#FBE3E0] hover:text-[#A52A1D] hover:border-[#FBE3E0] text-foreground transition-colors cursor-pointer"
             >
-              <Ban className="w-3.5 h-3.5" />
-              <span>Cancel</span>
+              Cancel
             </button>
           )}
-
-          <Link
-            href={`/equipment/${b.equipmentId}`}
-            className="p-1.5 rounded-lg border border-border bg-card hover:bg-muted text-foreground transition-colors cursor-pointer"
-            title="View public equipment listing"
-          >
-            <ExternalLink className="w-3.5 h-3.5" />
-          </Link>
         </div>
       ),
     },
   ];
 
   return (
-    <div className="space-y-6">
-      {/* Header Banner */}
-      <div className="warm-card p-6 rounded-3xl border border-border flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <div className="flex items-center gap-2 text-amber-600 font-bold text-xs uppercase tracking-wider mb-1">
-            <CalendarDays className="w-4 h-4" />
-            <span>Customer Dashboard</span>
-          </div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-foreground">
-            My Equipment Rentals
+    <div className="space-y-7">
+      {/* Header Row */}
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div className="space-y-1.5">
+          <p className="eyebrow-label">Customer Dashboard</p>
+          <h1 className="font-heading text-3xl sm:text-[34px] font-bold tracking-tight text-foreground leading-none">
+            My rentals
           </h1>
-          <p className="text-xs sm:text-sm text-muted-foreground mt-1">
-            Track active reservations, duration schedules, receipt invoices, and completed rental history.
-          </p>
         </div>
 
         <Link
           href="/equipment"
-          className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-primary text-primary-foreground text-xs font-bold shadow-md hover:bg-primary/90 transition-all cursor-pointer self-start sm:self-auto shrink-0"
+          className="inline-flex items-center justify-center px-6 py-3 rounded-full bg-primary text-primary-foreground text-sm font-semibold hover:opacity-90 transition-opacity self-start sm:self-auto shrink-0"
         >
-          <Compass className="w-4 h-4" />
-          <span>Rent More Gear</span>
+          Rent more gear
         </Link>
+      </div>
+
+      {/* Filter Pills */}
+      <div className="flex flex-wrap items-center gap-2.5">
+        {(
+          [
+            { id: "all", label: "All" },
+            { id: "upcoming", label: "Upcoming" },
+            { id: "active", label: "Active" },
+            { id: "completed", label: "Completed" },
+          ] as const
+        ).map((tab) => {
+          const active = statusFilter === tab.id;
+          return (
+            <button
+              key={tab.id}
+              type="button"
+              onClick={() => setStatusFilter(tab.id)}
+              className={`px-5 py-2 rounded-full text-[13px] font-semibold transition-all cursor-pointer ${
+                active
+                  ? "bg-primary text-primary-foreground"
+                  : "bg-card border border-border text-foreground hover:bg-muted"
+              }`}
+            >
+              {tab.label}
+            </button>
+          );
+        })}
       </div>
 
       {/* Main Content */}
       {loading ? (
         <Loader message="Loading your rental history..." />
       ) : error ? (
-        <div className="warm-card p-8 text-center rounded-2xl text-rose-600 border border-rose-500/20">
+        <div className="rounded-[20px] bg-card border border-destructive/30 p-8 text-center text-destructive">
           <p className="font-semibold text-sm">Failed to load rentals: {error}</p>
         </div>
       ) : (
@@ -218,7 +235,7 @@ export default function MyRentalsPage() {
           <DataTable
             columns={columns}
             rows={bookings}
-            emptyMessage="You have not rented any equipment yet."
+            emptyMessage="No rentals match the selected view."
           />
 
           <Pagination
@@ -229,7 +246,6 @@ export default function MyRentalsPage() {
         </>
       )}
 
-      {/* Invoice / Receipt Modal */}
       <InvoiceModal
         booking={selectedInvoice}
         onClose={() => setSelectedInvoice(null)}

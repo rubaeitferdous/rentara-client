@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Space_Grotesk, Inter, Geist_Mono } from "next/font/google";
 import { Toaster } from "react-hot-toast";
 
 import "./globals.css";
@@ -7,8 +7,15 @@ import { ThemeProvider } from "@/components/theme-provider";
 import SiteLayout from "@/components/SiteLayout";
 import { cn } from "@/lib/utils";
 
-const geist = Geist({
+const spaceGrotesk = Space_Grotesk({
   subsets: ["latin"],
+  weight: ["500", "600", "700"],
+  variable: "--font-heading",
+});
+
+const inter = Inter({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
   variable: "--font-sans",
 });
 
@@ -18,9 +25,9 @@ const fontMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Rentara — Premium Equipment Rental Marketplace",
+  title: "Rentara — Equipment Rental Marketplace",
   description:
-    "Rent certified industrial construction machinery, cinema photography kits, commercial fleet haulers, and event sound gear with guaranteed availability and secure checkout.",
+    "Certified machinery, cinema kits, fleet vehicles and event sound, with real-time stock and Stripe-secured checkout.",
   icons: {
     icon: "/favicon.ico",
   },
@@ -35,16 +42,22 @@ export default function RootLayout({
     <html
       lang="en"
       suppressHydrationWarning
-      className={cn("antialiased", fontMono.variable, "font-sans", geist.variable)}
+      className={cn(
+        "antialiased",
+        spaceGrotesk.variable,
+        inter.variable,
+        fontMono.variable,
+        "font-sans"
+      )}
     >
-      <body className="min-h-screen bg-background text-foreground antialiased selection:bg-amber-500/20 selection:text-amber-700 dark:selection:text-amber-300">
+      <body className="min-h-screen bg-background text-foreground antialiased selection:bg-accent selection:text-accent-foreground">
         <ThemeProvider>
           <SiteLayout>{children}</SiteLayout>
           <Toaster
             position="top-right"
             toastOptions={{
               className:
-                "!bg-card !text-foreground !border !border-border !shadow-lg !shadow-amber-950/5 !rounded-xl !text-sm",
+                "!bg-card !text-foreground !border !border-border !shadow-xl !shadow-black/5 !rounded-2xl !text-sm !font-medium",
               duration: 3500,
             }}
           />

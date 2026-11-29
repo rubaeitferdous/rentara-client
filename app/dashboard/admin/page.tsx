@@ -5,33 +5,21 @@ import Link from "next/link";
 import { useApi } from "@/hooks/useApi";
 import StatCard from "@/components/dashboard/StatCard";
 import Loader from "@/components/Loader";
-import type { AdminAnalytics } from "@/types";
-import {
-  Users,
-  Package,
-  Layers,
-  AlertTriangle,
-  CheckCircle2,
-  DollarSign,
-  TrendingUp,
-  BarChart3,
-  Shield,
-  ExternalLink,
-} from "lucide-react";
+import type { AdminAnalytics, Equipment } from "@/types";
 import {
   ResponsiveContainer,
-  AreaChart,
-  Area,
+  BarChart,
+  Bar,
+  Cell,
   XAxis,
   YAxis,
   CartesianGrid,
   Tooltip,
-  BarChart,
-  Bar,
 } from "recharts";
 
 export default function AdminDashboardPage() {
   const { data, loading, error } = useApi<AdminAnalytics>("/analytics/admin");
+  const { data: allEquipment } = useApi<Equipment[]>("/equipment/admin/all");
   const [metric, setMetric] = useState<"revenue" | "bookings">("revenue");
 
   const monthlyData = data?.monthly?.length
@@ -42,212 +30,247 @@ export default function AdminDashboardPage() {
         { month: "Mar", revenue: 0, bookings: 0 },
       ];
 
+  const pendingItems =
+    allEquipment?.filter((item) => item.status === "pending").slice(0, 4) || [];
+  const maxVal = Math.max(
+    ...monthlyData.map((m) => (metric === "revenue" ? m.revenue : m.bookings)),
+    0
+  );
+
   return (
-    <div className="space-y-6">
-      {/* Header Banner */}
-      <div className="warm-card p-6 sm:p-8 rounded-3xl border border-border flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <div className="flex items-center gap-2 text-amber-600 font-bold text-xs uppercase tracking-wider mb-1">
-            <Shield className="w-4 h-4" />
-            <span>Platform Administration</span>
-          </div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-foreground">
-            System Overview & Metrics
+    <div className="space-y-7">
+      {/* Header Row */}
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div className="space-y-1.5">
+          <p className="eyebrow-label">Platform Administration</p>
+          <h1 className="font-heading text-3xl sm:text-[34px] font-bold tracking-tight text-foreground leading-none">
+            Platform overview
           </h1>
-          <p className="text-xs sm:text-sm text-muted-foreground mt-1">
-            Global operational health, financial turnover, catalog growth, and user volume.
-          </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2 self-start sm:self-auto shrink-0">
-          <Link
-            href="/dashboard/admin/equipment"
-            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-primary text-primary-foreground text-xs font-bold shadow-md hover:bg-primary/90 transition-all cursor-pointer"
-          >
-            <AlertTriangle className="w-4 h-4" />
-            <span>Moderate Listings ({data?.pendingApprovals ?? 0})</span>
-          </Link>
-          <Link
-            href="/dashboard/admin/users"
-            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-border bg-card hover:bg-muted text-foreground text-xs font-bold transition-all cursor-pointer"
-          >
-            <Users className="w-4 h-4" />
-            <span>Manage Users</span>
-          </Link>
-        </div>
+        <Link
+          href="/dashboard/admin/users"
+          className="inline-flex items-center justify-center px-6 py-3 rounded-full bg-primary text-primary-foreground text-sm font-semibold hover:opacity-90 transition-opacity self-start sm:self-auto shrink-0"
+        >
+          Manage users
+        </Link>
       </div>
 
       {loading ? (
         <Loader message="Aggregating platform intelligence..." />
       ) : error ? (
-        <div className="warm-card p-8 text-center rounded-2xl text-rose-600 border border-rose-500/20">
-          <p className="font-semibold text-sm">Failed to generate admin analytics: {error}</p>
+        <div className="rounded-[20px] bg-card border border-destructive/30 p-8 text-center text-destructive">
+          <p className="font-semibold text-sm">
+            Failed to generate admin analytics: {error}
+          </p>
         </div>
       ) : (
         <>
-          {/* Key Metrics Grid - 6 StatCards */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-4">
+          {/* 6 KPI Stat Cards */}
+          <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-6 gap-4">
             <StatCard
-              label="Total Users"
+              label="Users"
               value={data?.totalUsers ?? 0}
-              hint="Registered accounts"
-              icon={<Users className="w-4 h-4" />}
+              hint="accounts"
             />
             <StatCard
               label="Equipment"
               value={data?.totalEquipment ?? 0}
-              hint="Catalog items"
-              icon={<Package className="w-4 h-4" />}
+              hint="listed"
             />
             <StatCard
               label="Bookings"
               value={data?.totalBookings ?? 0}
-              hint="All-time transactions"
-              icon={<Layers className="w-4 h-4" />}
+              hint="all time"
             />
             <StatCard
               label="Pending"
               value={data?.pendingApprovals ?? 0}
-              hint="Awaiting moderation"
-              icon={<AlertTriangle className="w-4 h-4" />}
+              hint="to review"
             />
             <StatCard
               label="Completed"
               value={data?.completedRentals ?? 0}
-              hint="Fulfilled orders"
-              icon={<CheckCircle2 className="w-4 h-4" />}
+              hint="fulfilled"
             />
             <StatCard
-              label="Gross Volume"
+              dark
+              label="Gross volume"
               value={`$${(data?.totalRevenue ?? 0).toLocaleString(undefined, {
-                minimumFractionDigits: 2,
+                maximumFractionDigits: 0,
               })}`}
-              hint="Cleared platform payments"
-              icon={<DollarSign className="w-4 h-4" />}
+              hint="platform"
             />
           </div>
 
-          {/* Dynamic Recharts Visualization */}
-          <div className="warm-card p-6 rounded-3xl border border-border space-y-4">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-border pb-4">
-              <div>
-                <h2 className="text-lg font-bold text-foreground flex items-center gap-2">
-                  <BarChart3 className="w-5 h-5 text-amber-600" />
-                  <span>Platform Revenue & Activity Velocity</span>
-                </h2>
-                <p className="text-xs text-muted-foreground mt-0.5">
-                  Monthly trend tracking system-wide transaction volume and revenue generation.
-                </p>
+          {/* Chart + Pending Approvals Split */}
+          <div className="grid grid-cols-1 xl:grid-cols-[1fr_360px] gap-6">
+            {/* Revenue & Activity Bar Chart */}
+            <div className="rounded-[20px] bg-card border border-border p-6 space-y-5">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                  <h2 className="font-heading text-[17px] font-bold text-foreground">
+                    Platform revenue &amp; activity
+                  </h2>
+                  <p className="text-[13px] text-muted-foreground">
+                    Total platform gross over time
+                  </p>
+                </div>
+
+                <div className="inline-flex rounded-full p-1 bg-muted border border-border self-start sm:self-auto">
+                  <button
+                    type="button"
+                    onClick={() => setMetric("revenue")}
+                    className={`px-3.5 py-1 rounded-full text-xs font-semibold transition-all cursor-pointer ${
+                      metric === "revenue"
+                        ? "bg-primary text-primary-foreground"
+                        : "text-muted-foreground hover:text-foreground"
+                    }`}
+                  >
+                    Revenue ($)
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setMetric("bookings")}
+                    className={`px-3.5 py-1 rounded-full text-xs font-semibold transition-all cursor-pointer ${
+                      metric === "bookings"
+                        ? "bg-primary text-primary-foreground"
+                        : "text-muted-foreground hover:text-foreground"
+                    }`}
+                  >
+                    Bookings
+                  </button>
+                </div>
               </div>
 
-              <div className="inline-flex rounded-xl p-1 bg-muted border border-border">
-                <button
-                  type="button"
-                  onClick={() => setMetric("revenue")}
-                  className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
-                    metric === "revenue"
-                      ? "bg-card text-foreground shadow-xs"
-                      : "text-muted-foreground hover:text-foreground"
-                  }`}
-                >
-                  Revenue ($)
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setMetric("bookings")}
-                  className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
-                    metric === "bookings"
-                      ? "bg-card text-foreground shadow-xs"
-                      : "text-muted-foreground hover:text-foreground"
-                  }`}
-                >
-                  Bookings (Count)
-                </button>
+              <div className="w-full h-72 pt-2">
+                <ResponsiveContainer width="100%" height="100%">
+                  <BarChart
+                    data={monthlyData}
+                    margin={{ top: 10, right: 12, left: -12, bottom: 0 }}
+                  >
+                    <CartesianGrid
+                      strokeDasharray="3 3"
+                      stroke="currentColor"
+                      className="opacity-10"
+                      vertical={false}
+                    />
+                    <XAxis
+                      dataKey="month"
+                      stroke="currentColor"
+                      className="text-xs opacity-60"
+                      tickLine={false}
+                      axisLine={false}
+                    />
+                    <YAxis
+                      stroke="currentColor"
+                      className="text-xs opacity-60"
+                      tickLine={false}
+                      axisLine={false}
+                      allowDecimals={metric === "revenue"}
+                      tickFormatter={(val) => (metric === "revenue" ? `$${val}` : `${val}`)}
+                    />
+                    <Tooltip
+                      cursor={{ fill: "rgba(31, 77, 58, 0.06)" }}
+                      content={({ active, payload, label }) => {
+                        if (active && payload && payload.length) {
+                          return (
+                            <div className="rounded-xl bg-card border border-border p-3 shadow-lg text-xs space-y-1">
+                              <p className="font-bold text-foreground">{label}</p>
+                              <p className="font-heading font-bold text-sm text-primary">
+                                {metric === "revenue"
+                                  ? `$${Number(payload[0].value).toLocaleString()}`
+                                  : `${payload[0].value} bookings`}
+                              </p>
+                            </div>
+                          );
+                        }
+                        return null;
+                      }}
+                    />
+                    <Bar
+                      dataKey={metric === "revenue" ? "revenue" : "bookings"}
+                      radius={[8, 8, 8, 8]}
+                      maxBarSize={44}
+                    >
+                      {monthlyData.map((entry, idx) => {
+                        const val =
+                          metric === "revenue" ? entry.revenue : entry.bookings;
+                        const isPeak = val > 0 && val === maxVal;
+                        return (
+                          <Cell
+                            key={`cell-${idx}`}
+                            fill={isPeak ? "#C8F03C" : "var(--chart-1)"}
+                          />
+                        );
+                      })}
+                    </Bar>
+                  </BarChart>
+                </ResponsiveContainer>
               </div>
             </div>
 
-            <div className="w-full h-72 sm:h-80 pt-2">
-              <ResponsiveContainer width="100%" height="100%">
-                {metric === "revenue" ? (
-                  <AreaChart data={monthlyData} margin={{ top: 10, right: 20, left: -10, bottom: 0 }}>
-                    <defs>
-                      <linearGradient id="adminRevenueGradient" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="5%" stopColor="#d97706" stopOpacity={0.4} />
-                        <stop offset="95%" stopColor="#d97706" stopOpacity={0.0} />
-                      </linearGradient>
-                    </defs>
-                    <CartesianGrid strokeDasharray="3 3" stroke="currentColor" className="opacity-10" />
-                    <XAxis
-                      dataKey="month"
-                      stroke="currentColor"
-                      className="text-xs opacity-60"
-                      tickLine={false}
-                    />
-                    <YAxis
-                      stroke="currentColor"
-                      className="text-xs opacity-60"
-                      tickLine={false}
-                      tickFormatter={(val) => `$${val}`}
-                    />
-                    <Tooltip
-                      content={({ active, payload, label }) => {
-                        if (active && payload && payload.length) {
-                          return (
-                            <div className="warm-card p-3 rounded-xl border border-border shadow-lg text-xs space-y-1">
-                              <p className="font-bold text-foreground">{label}</p>
-                              <p className="font-mono text-amber-600 font-extrabold text-sm">
-                                ${Number(payload[0].value).toLocaleString()}
-                              </p>
-                              <p className="text-[10px] text-muted-foreground">Total platform gross</p>
-                            </div>
-                          );
-                        }
-                        return null;
-                      }}
-                    />
-                    <Area
-                      type="monotone"
-                      dataKey="revenue"
-                      stroke="#d97706"
-                      strokeWidth={3}
-                      fillOpacity={1}
-                      fill="url(#adminRevenueGradient)"
-                    />
-                  </AreaChart>
+            {/* Pending Approvals Panel */}
+            <div className="rounded-[20px] bg-card border border-border p-6 flex flex-col justify-between space-y-5">
+              <div className="space-y-4">
+                <div className="flex items-center justify-between">
+                  <h2 className="font-heading text-[17px] font-bold text-foreground">
+                    Pending approvals
+                  </h2>
+                  <Link
+                    href="/dashboard/admin/equipment"
+                    className="text-xs font-semibold text-primary hover:underline"
+                  >
+                    All listings
+                  </Link>
+                </div>
+
+                {pendingItems.length === 0 ? (
+                  <p className="text-xs text-muted-foreground py-8 text-center">
+                    All equipment listings are currently reviewed.
+                  </p>
                 ) : (
-                  <BarChart data={monthlyData} margin={{ top: 10, right: 20, left: -10, bottom: 0 }}>
-                    <CartesianGrid strokeDasharray="3 3" stroke="currentColor" className="opacity-10" />
-                    <XAxis
-                      dataKey="month"
-                      stroke="currentColor"
-                      className="text-xs opacity-60"
-                      tickLine={false}
-                    />
-                    <YAxis
-                      stroke="currentColor"
-                      className="text-xs opacity-60"
-                      tickLine={false}
-                      allowDecimals={false}
-                    />
-                    <Tooltip
-                      content={({ active, payload, label }) => {
-                        if (active && payload && payload.length) {
-                          return (
-                            <div className="warm-card p-3 rounded-xl border border-border shadow-lg text-xs space-y-1">
-                              <p className="font-bold text-foreground">{label}</p>
-                              <p className="font-mono text-amber-600 font-extrabold text-sm">
-                                {payload[0].value} {payload[0].value === 1 ? "booking" : "bookings"}
-                              </p>
-                            </div>
-                          );
-                        }
-                        return null;
-                      }}
-                    />
-                    <Bar dataKey="bookings" fill="#f59e0b" radius={[6, 6, 0, 0]} />
-                  </BarChart>
+                  <div className="space-y-4">
+                    {pendingItems.map((item) => (
+                      <div
+                        key={item._id}
+                        className="flex items-center justify-between gap-3"
+                      >
+                        <div className="flex items-center gap-3 min-w-0">
+                          <div className="w-10 h-10 rounded-[10px] overflow-hidden bg-[#2F6B52] shrink-0">
+                            {item.image ? (
+                              <img
+                                src={item.image}
+                                alt={item.name}
+                                className="w-full h-full object-cover"
+                              />
+                            ) : (
+                              <div className="w-full h-full flex items-center justify-center text-white text-xs font-bold">
+                                {item.name.charAt(0)}
+                              </div>
+                            )}
+                          </div>
+                          <div className="min-w-0">
+                            <p className="text-sm font-semibold text-foreground truncate">
+                              {item.name}
+                            </p>
+                            <p className="text-xs text-muted-foreground truncate">
+                              {item.location}
+                            </p>
+                          </div>
+                        </div>
+
+                        <Link
+                          href="/dashboard/admin/equipment"
+                          className="px-3 py-1 rounded-full text-xs font-semibold bg-[#FBF0D5] text-[#8A5A0B] dark:bg-amber-950/60 dark:text-amber-300 shrink-0 hover:opacity-90"
+                        >
+                          Review
+                        </Link>
+                      </div>
+                    ))}
+                  </div>
                 )}
-              </ResponsiveContainer>
+              </div>
             </div>
           </div>
         </>

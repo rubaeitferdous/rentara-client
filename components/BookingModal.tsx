@@ -5,30 +5,28 @@ import toast from "react-hot-toast";
 import { api } from "@/lib/api";
 import { calcAmount } from "@/lib/pricing";
 import type { Equipment } from "@/types";
-import {
-  Calendar,
-  Layers,
-  Phone,
-  MapPin,
-  FileText,
-  CreditCard,
-  X,
-  Sparkles,
-  AlertCircle,
-  Loader2,
-} from "lucide-react";
+import { X, AlertCircle, Loader2 } from "lucide-react";
 
 interface BookingModalProps {
   equipment: Equipment;
   onClose: () => void;
+  initialStartDate?: string;
+  initialEndDate?: string;
+  initialQuantity?: number;
 }
 
-export default function BookingModal({ equipment, onClose }: BookingModalProps) {
+export default function BookingModal({
+  equipment,
+  onClose,
+  initialStartDate,
+  initialEndDate,
+  initialQuantity = 1,
+}: BookingModalProps) {
   const todayStr = new Date().toISOString().slice(0, 10);
 
-  const [startDate, setStartDate] = useState(todayStr);
-  const [endDate, setEndDate] = useState(todayStr);
-  const [quantity, setQuantity] = useState(1);
+  const [startDate, setStartDate] = useState(initialStartDate || todayStr);
+  const [endDate, setEndDate] = useState(initialEndDate || todayStr);
+  const [quantity, setQuantity] = useState(initialQuantity);
   const [contactNumber, setContactNumber] = useState("");
   const [deliveryAddress, setDeliveryAddress] = useState("");
   const [notes, setNotes] = useState("");
@@ -36,7 +34,6 @@ export default function BookingModal({ equipment, onClose }: BookingModalProps) 
   const [submitting, setSubmitting] = useState(false);
   const [validationError, setValidationError] = useState("");
 
-  // Real-time calculated price
   const totalAmount = calcAmount(
     equipment.rentalType,
     equipment.price,
@@ -45,7 +42,6 @@ export default function BookingModal({ equipment, onClose }: BookingModalProps) 
     quantity
   );
 
-  // Duration in days
   const startD = new Date(startDate);
   const endD = new Date(endDate);
   const diffDays =
@@ -58,7 +54,9 @@ export default function BookingModal({ equipment, onClose }: BookingModalProps) 
     setValidationError("");
 
     if (!startDate || !endDate || !contactNumber.trim() || !deliveryAddress.trim()) {
-      setValidationError("Please fill in all required fields (dates, contact, and address).");
+      setValidationError(
+        "Please fill in all required fields (dates, contact, and address)."
+      );
       return;
     }
 
@@ -68,7 +66,9 @@ export default function BookingModal({ equipment, onClose }: BookingModalProps) 
     }
 
     if (quantity < 1 || quantity > equipment.availableQuantity) {
-      setValidationError(`Quantity must be between 1 and ${equipment.availableQuantity}.`);
+      setValidationError(
+        `Quantity must be between 1 and ${equipment.availableQuantity}.`
+      );
       return;
     }
 
@@ -99,64 +99,64 @@ export default function BookingModal({ equipment, onClose }: BookingModalProps) 
       }
     } catch (err: any) {
       console.error("Booking checkout failed:", err);
-      setValidationError(err.message || "Failed to initialize payment. Please try again.");
+      setValidationError(
+        err.message || "Failed to initialize payment. Please try again."
+      );
       toast.error(err.message || "Booking failed.");
       setSubmitting(false);
     }
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 overflow-y-auto">
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-label="Rental reservation"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 overflow-y-auto"
+    >
       {/* Backdrop */}
       <div
-        className="fixed inset-0 bg-stone-950/70 backdrop-blur-xs transition-opacity"
+        className="fixed inset-0 bg-[#0A120E]/80 backdrop-blur-xs transition-opacity"
         onClick={onClose}
       />
 
       {/* Modal Container */}
-      <div className="relative w-full max-w-xl warm-card bg-card border border-border p-6 sm:p-8 shadow-2xl rounded-3xl my-8 z-10 animate-in fade-in zoom-in-95 duration-200">
+      <div className="relative w-full max-w-[720px] bg-card border border-border p-6 sm:p-9 rounded-[28px] shadow-2xl my-8 z-10">
         {/* Header */}
-        <div className="flex items-start justify-between gap-4 border-b border-border pb-4 mb-6">
+        <div className="flex items-start justify-between gap-4 mb-6">
           <div className="space-y-1">
-            <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-amber-500/10 text-amber-700 dark:text-amber-300 text-[11px] font-bold">
-              <Sparkles className="w-3 h-3" />
-              <span>Rental Reservation</span>
-            </div>
-            <h2 className="text-xl font-bold text-foreground">
-              Book {equipment.name}
+            <h2 className="font-heading text-[26px] font-bold text-foreground">
+              Rental reservation
             </h2>
-            <p className="text-xs text-muted-foreground">
-              Rate: <span className="font-bold text-foreground">${equipment.price}</span> /{" "}
-              {equipment.rentalType.toLowerCase()} • {equipment.availableQuantity} available
+            <p className="text-[13px] text-muted-foreground">
+              {equipment.name} · ${equipment.price} /{" "}
+              {equipment.rentalType.toLowerCase()} · {equipment.availableQuantity} available
             </p>
           </div>
 
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 rounded-xl border border-border text-muted-foreground hover:text-foreground hover:bg-muted transition-colors cursor-pointer"
+            className="w-9 h-9 rounded-full bg-muted text-foreground flex items-center justify-center hover:bg-border transition-colors cursor-pointer shrink-0"
             aria-label="Close modal"
           >
-            <X className="w-5 h-5" />
+            <X className="w-4 h-4" />
           </button>
         </div>
 
-        {/* Error Alert */}
         {validationError && (
-          <div className="mb-5 p-3 rounded-xl bg-red-500/10 border border-red-500/20 text-red-600 dark:text-red-400 text-xs flex items-center gap-2">
+          <div className="mb-5 p-3.5 rounded-[12px] bg-[#FBE3E0] text-[#A52A1D] dark:bg-red-950/60 dark:text-red-300 text-xs font-medium flex items-center gap-2">
             <AlertCircle className="w-4 h-4 shrink-0" />
             <span>{validationError}</span>
           </div>
         )}
 
-        {/* Booking Form */}
-        <form onSubmit={handleConfirmBooking} className="space-y-4">
-          {/* Dates Selection */}
+        <form onSubmit={handleConfirmBooking} className="space-y-5">
+          {/* Dates */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="space-y-1.5">
-              <label className="text-xs font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
-                <Calendar className="w-3.5 h-3.5 text-amber-600" />
-                <span>Start Date *</span>
+              <label className="block text-[13px] font-semibold text-foreground">
+                Start date *
               </label>
               <input
                 type="date"
@@ -167,14 +167,13 @@ export default function BookingModal({ equipment, onClose }: BookingModalProps) 
                   setStartDate(e.target.value);
                   if (e.target.value > endDate) setEndDate(e.target.value);
                 }}
-                className="w-full px-3.5 py-2 rounded-xl border border-border bg-background text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-amber-500/30"
+                className="w-full h-11 px-3.5 rounded-[12px] border border-border bg-background text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-ring/30"
               />
             </div>
 
             <div className="space-y-1.5">
-              <label className="text-xs font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
-                <Calendar className="w-3.5 h-3.5 text-amber-600" />
-                <span>End Date *</span>
+              <label className="block text-[13px] font-semibold text-foreground">
+                End date *
               </label>
               <input
                 type="date"
@@ -182,17 +181,16 @@ export default function BookingModal({ equipment, onClose }: BookingModalProps) 
                 min={startDate || todayStr}
                 value={endDate}
                 onChange={(e) => setEndDate(e.target.value)}
-                className="w-full px-3.5 py-2 rounded-xl border border-border bg-background text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-amber-500/30"
+                className="w-full h-11 px-3.5 rounded-[12px] border border-border bg-background text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-ring/30"
               />
             </div>
           </div>
 
-          {/* Quantity & Contact Number */}
+          {/* Quantity & Phone */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="space-y-1.5">
-              <label className="text-xs font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
-                <Layers className="w-3.5 h-3.5 text-amber-600" />
-                <span>Units Required *</span>
+              <label className="block text-[13px] font-semibold text-foreground">
+                Units required *
               </label>
               <input
                 type="number"
@@ -200,15 +198,16 @@ export default function BookingModal({ equipment, onClose }: BookingModalProps) 
                 min={1}
                 max={equipment.availableQuantity}
                 value={quantity}
-                onChange={(e) => setQuantity(Math.max(1, parseInt(e.target.value, 10) || 1))}
-                className="w-full px-3.5 py-2 rounded-xl border border-border bg-background text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-amber-500/30"
+                onChange={(e) =>
+                  setQuantity(Math.max(1, parseInt(e.target.value, 10) || 1))
+                }
+                className="w-full h-11 px-3.5 rounded-[12px] border border-border bg-background text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-ring/30"
               />
             </div>
 
             <div className="space-y-1.5">
-              <label className="text-xs font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
-                <Phone className="w-3.5 h-3.5 text-amber-600" />
-                <span>Contact Phone *</span>
+              <label className="block text-[13px] font-semibold text-foreground">
+                Contact phone *
               </label>
               <input
                 type="tel"
@@ -216,16 +215,15 @@ export default function BookingModal({ equipment, onClose }: BookingModalProps) 
                 value={contactNumber}
                 onChange={(e) => setContactNumber(e.target.value)}
                 placeholder="+880 1700-000000"
-                className="w-full px-3.5 py-2 rounded-xl border border-border bg-background text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-amber-500/30"
+                className="w-full h-11 px-3.5 rounded-[12px] border border-border bg-background text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring/30"
               />
             </div>
           </div>
 
           {/* Delivery Address */}
           <div className="space-y-1.5">
-            <label className="text-xs font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
-              <MapPin className="w-3.5 h-3.5 text-amber-600" />
-              <span>Site Delivery Address *</span>
+            <label className="block text-[13px] font-semibold text-foreground">
+              Site delivery address *
             </label>
             <input
               type="text"
@@ -233,70 +231,58 @@ export default function BookingModal({ equipment, onClose }: BookingModalProps) 
               value={deliveryAddress}
               onChange={(e) => setDeliveryAddress(e.target.value)}
               placeholder="e.g. Plot 42, Block D, Bashundhara R/A, Dhaka"
-              className="w-full px-3.5 py-2 rounded-xl border border-border bg-background text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-amber-500/30"
+              className="w-full h-11 px-3.5 rounded-[12px] border border-border bg-background text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring/30"
             />
           </div>
 
-          {/* Additional Notes */}
+          {/* Notes */}
           <div className="space-y-1.5">
-            <label className="text-xs font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
-              <FileText className="w-3.5 h-3.5 text-amber-600" />
-              <span>Special Instructions / Logistics (Optional)</span>
+            <label className="block text-[13px] font-semibold text-foreground">
+              Special instructions (optional)
             </label>
             <textarea
-              rows={2}
+              rows={3}
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
-              placeholder="Gate pass instructions, site operator notes, delivery hours..."
-              className="w-full px-3.5 py-2 rounded-xl border border-border bg-background text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-amber-500/30"
+              placeholder="Gate pass, site operator notes, delivery hours..."
+              className="w-full p-3.5 rounded-[12px] border border-border bg-background text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring/30"
             />
           </div>
 
-          {/* Calculated Total Bar */}
-          <div className="p-4 rounded-2xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-between mt-2">
-            <div>
-              <span className="text-[11px] font-bold uppercase tracking-wider text-amber-800 dark:text-amber-300 block">
-                Total Rental Horizon
+          {/* Summary Box */}
+          <div className="rounded-[16px] bg-muted p-5 space-y-2">
+            <div className="flex items-center justify-between text-sm">
+              <span className="text-muted-foreground">
+                {diffDays} {diffDays === 1 ? "day" : "days"} × {quantity} unit
+                {quantity > 1 ? "s" : ""}
               </span>
-              <span className="text-xs text-muted-foreground">
-                {diffDays} day{diffDays > 1 ? "s" : ""} • {quantity} unit{quantity > 1 ? "s" : ""}
+              <span className="font-semibold text-foreground">
+                ${totalAmount.toFixed(2)} + $0 deposit
               </span>
             </div>
-            <div className="text-right">
-              <span className="text-2xl font-black text-amber-700 dark:text-amber-300">
+            <div className="flex items-center justify-between">
+              <span className="text-[15px] font-bold text-foreground">Total due</span>
+              <span className="font-heading text-[22px] font-bold text-primary">
                 ${totalAmount.toFixed(2)}
               </span>
             </div>
           </div>
 
-          {/* Actions */}
-          <div className="flex items-center justify-end gap-3 pt-3 border-t border-border">
-            <button
-              type="button"
-              onClick={onClose}
-              disabled={submitting}
-              className="px-4 py-2.5 rounded-xl border border-border text-sm font-semibold text-foreground hover:bg-muted transition-colors cursor-pointer"
-            >
-              Cancel
-            </button>
-            <button
-              type="submit"
-              disabled={submitting || totalAmount <= 0}
-              className="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl bg-primary text-primary-foreground font-bold text-sm hover:bg-amber-700 transition-colors shadow-md shadow-amber-900/15 disabled:opacity-50 cursor-pointer"
-            >
-              {submitting ? (
-                <>
-                  <Loader2 className="w-4 h-4 animate-spin" />
-                  <span>Preparing Checkout...</span>
-                </>
-              ) : (
-                <>
-                  <CreditCard className="w-4 h-4" />
-                  <span>Confirm &amp; Pay with Stripe</span>
-                </>
-              )}
-            </button>
-          </div>
+          {/* Submit CTA */}
+          <button
+            type="submit"
+            disabled={submitting || totalAmount <= 0}
+            className="w-full h-[54px] rounded-full bg-primary text-primary-foreground text-[15px] font-semibold hover:opacity-90 transition-opacity disabled:opacity-50 cursor-pointer flex items-center justify-center gap-2"
+          >
+            {submitting ? (
+              <>
+                <Loader2 className="w-4 h-4 animate-spin" />
+                <span>Preparing checkout...</span>
+              </>
+            ) : (
+              <span>Confirm &amp; pay with Stripe</span>
+            )}
+          </button>
         </form>
       </div>
     </div>

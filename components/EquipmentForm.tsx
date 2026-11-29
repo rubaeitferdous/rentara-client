@@ -7,18 +7,7 @@ import { api } from "@/lib/api";
 import { uploadImage } from "@/lib/imgbb";
 import { CATEGORY_NAMES, RENTAL_TYPES } from "@/lib/constants";
 import type { Equipment } from "@/types";
-import {
-  Upload,
-  Image as ImageIcon,
-  Sparkles,
-  ArrowRight,
-  Layers,
-  Calendar,
-  MapPin,
-  Tag,
-  DollarSign,
-  Loader2,
-} from "lucide-react";
+import { Upload, Loader2 } from "lucide-react";
 
 interface EquipmentFormProps {
   initial?: Equipment;
@@ -59,7 +48,14 @@ export default function EquipmentForm({ initial, redirectTo }: EquipmentFormProp
     const model = String(fd.get("model") || "").trim();
     const terms = String(fd.get("terms") || "").trim();
 
-    if (!name || !description || !category || !location || !price || !availableQuantity) {
+    if (
+      !name ||
+      !description ||
+      !category ||
+      !location ||
+      !price ||
+      !availableQuantity
+    ) {
       toast.error("Please fill in all required fields.");
       return;
     }
@@ -109,7 +105,9 @@ export default function EquipmentForm({ initial, redirectTo }: EquipmentFormProp
           method: "POST",
           body: JSON.stringify(payload),
         });
-        toast.success("Equipment submitted! It is now pending administrative approval.");
+        toast.success(
+          "Equipment submitted! It is now pending administrative approval."
+        );
       }
 
       router.push(redirectTo);
@@ -126,44 +124,32 @@ export default function EquipmentForm({ initial, redirectTo }: EquipmentFormProp
   return (
     <form
       onSubmit={handleSubmit}
-      className="warm-card p-6 sm:p-8 rounded-3xl border border-border space-y-6"
+      className="rounded-[24px] bg-card border border-border p-6 sm:p-8 space-y-6"
     >
-      <div className="border-b border-border pb-4">
-        <h2 className="text-xl font-bold text-foreground">
-          {initial ? "Edit Equipment Listing" : "List New Equipment for Rent"}
-        </h2>
-        <p className="text-xs text-muted-foreground mt-0.5">
-          {initial
-            ? "Updates to listing specifications will place it back into review."
-            : "All equipment submissions are reviewed by platform administrators before publication."}
-        </p>
-      </div>
-
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-        {/* Name */}
-        <div className="space-y-1 sm:col-span-2">
-          <label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
-            Equipment Name *
+      {/* Row 1: Title & Category */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+        <div className="space-y-1.5">
+          <label className="block text-[13px] font-semibold text-foreground">
+            Equipment title *
           </label>
           <input
             name="name"
             defaultValue={initial?.name || ""}
             required
             placeholder="e.g. Caterpillar CAT 320 Hydraulic Excavator"
-            className="w-full px-4 py-2.5 rounded-xl border border-border bg-background text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-amber-500/30"
+            className="w-full h-12 px-4 rounded-[12px] border border-border bg-background text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring/30"
           />
         </div>
 
-        {/* Category */}
-        <div className="space-y-1">
-          <label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+        <div className="space-y-1.5">
+          <label className="block text-[13px] font-semibold text-foreground">
             Category *
           </label>
           <select
             name="category"
             defaultValue={initial?.category || CATEGORY_NAMES[0]}
             required
-            className="w-full px-4 py-2.5 rounded-xl border border-border bg-background text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-amber-500/30"
+            className="w-full h-12 px-4 rounded-[12px] border border-border bg-background text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-ring/30"
           >
             {CATEGORY_NAMES.map((cat) => (
               <option key={cat} value={cat}>
@@ -172,25 +158,69 @@ export default function EquipmentForm({ initial, redirectTo }: EquipmentFormProp
             ))}
           </select>
         </div>
+      </div>
 
-        {/* Location */}
-        <div className="space-y-1">
-          <label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
-            Storage Location / Depot *
+      {/* Row 2: Brand, Model, Condition, Location */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className="space-y-1.5">
+          <label className="block text-[13px] font-semibold text-foreground">
+            Brand
+          </label>
+          <input
+            name="brand"
+            defaultValue={initial?.brand || ""}
+            placeholder="e.g. Caterpillar"
+            className="w-full h-12 px-4 rounded-[12px] border border-border bg-background text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring/30"
+          />
+        </div>
+
+        <div className="space-y-1.5">
+          <label className="block text-[13px] font-semibold text-foreground">
+            Model
+          </label>
+          <input
+            name="model"
+            defaultValue={initial?.model || ""}
+            placeholder="e.g. 320D3"
+            className="w-full h-12 px-4 rounded-[12px] border border-border bg-background text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring/30"
+          />
+        </div>
+
+        <div className="space-y-1.5">
+          <label className="block text-[13px] font-semibold text-foreground">
+            Condition
+          </label>
+          <select
+            name="condition"
+            defaultValue={initial?.condition || "Excellent"}
+            className="w-full h-12 px-4 rounded-[12px] border border-border bg-background text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-ring/30"
+          >
+            <option value="Like New">Like New</option>
+            <option value="Excellent">Excellent</option>
+            <option value="Good">Good</option>
+            <option value="Fair">Fair</option>
+          </select>
+        </div>
+
+        <div className="space-y-1.5">
+          <label className="block text-[13px] font-semibold text-foreground">
+            Location *
           </label>
           <input
             name="location"
             defaultValue={initial?.location || ""}
             required
             placeholder="e.g. Gulshan, Dhaka"
-            className="w-full px-4 py-2.5 rounded-xl border border-border bg-background text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-amber-500/30"
+            className="w-full h-12 px-4 rounded-[12px] border border-border bg-background text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring/30"
           />
         </div>
+      </div>
 
-        {/* Rental Price */}
-        <div className="space-y-1">
-          <label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
-            Rental Rate ($ USD) *
+      {/* Row 3: Price, Rental type, Quantity, Image upload / URL */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 items-end">
+        <div className="space-y-1.5">
+          <label className="block text-[13px] font-semibold text-foreground">
+            Price (USD) *
           </label>
           <input
             name="price"
@@ -199,20 +229,19 @@ export default function EquipmentForm({ initial, redirectTo }: EquipmentFormProp
             step="any"
             defaultValue={initial?.price || 150}
             required
-            className="w-full px-4 py-2.5 rounded-xl border border-border bg-background text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-amber-500/30"
+            className="w-full h-12 px-4 rounded-[12px] border border-border bg-background text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-ring/30"
           />
         </div>
 
-        {/* Rental Type */}
-        <div className="space-y-1">
-          <label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
-            Billing Basis *
+        <div className="space-y-1.5">
+          <label className="block text-[13px] font-semibold text-foreground">
+            Rental type
           </label>
           <select
             name="rentalType"
             defaultValue={initial?.rentalType || "Daily"}
             required
-            className="w-full px-4 py-2.5 rounded-xl border border-border bg-background text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-amber-500/30"
+            className="w-full h-12 px-4 rounded-[12px] border border-border bg-background text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-ring/30"
           >
             {RENTAL_TYPES.map((t) => (
               <option key={t} value={t}>
@@ -222,160 +251,118 @@ export default function EquipmentForm({ initial, redirectTo }: EquipmentFormProp
           </select>
         </div>
 
-        {/* Available Quantity */}
-        <div className="space-y-1">
-          <label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
-            Available Quantity / Fleet Stock *
+        <div className="space-y-1.5">
+          <label className="block text-[13px] font-semibold text-foreground">
+            Available quantity
           </label>
           <input
             name="availableQuantity"
             type="number"
             min={1}
-            defaultValue={initial?.availableQuantity || 2}
+            defaultValue={initial?.availableQuantity || 1}
             required
-            className="w-full px-4 py-2.5 rounded-xl border border-border bg-background text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-amber-500/30"
+            className="w-full h-12 px-4 rounded-[12px] border border-border bg-background text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-ring/30"
           />
         </div>
 
-        {/* Condition */}
-        <div className="space-y-1">
-          <label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
-            Equipment Condition *
-          </label>
-          <select
-            name="condition"
-            defaultValue={initial?.condition || "Excellent"}
-            className="w-full px-4 py-2.5 rounded-xl border border-border bg-background text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-amber-500/30"
-          >
-            <option value="Like New">Like New (Mint)</option>
-            <option value="Excellent">Excellent (Factory Maintained)</option>
-            <option value="Good">Good (Working Order)</option>
-            <option value="Fair">Fair (Standard Wear)</option>
-          </select>
-        </div>
-
-        {/* Brand & Model */}
-        <div className="space-y-1">
-          <label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
-            Brand / Manufacturer
-          </label>
+        <label className="h-12 px-4 rounded-[12px] bg-secondary border border-border hover:bg-muted text-primary text-sm font-semibold flex items-center justify-center gap-2 cursor-pointer transition-colors">
+          <Upload className="w-4 h-4 shrink-0" />
+          <span className="truncate">{file ? file.name : "Upload image"}</span>
           <input
-            name="brand"
-            defaultValue={initial?.brand || ""}
-            placeholder="e.g. Caterpillar, Sony, Toyota"
-            className="w-full px-4 py-2.5 rounded-xl border border-border bg-background text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-amber-500/30"
+            type="file"
+            accept="image/*"
+            onChange={handleFileChange}
+            className="hidden"
           />
-        </div>
-
-        <div className="space-y-1">
-          <label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
-            Model Number / Spec Code
-          </label>
-          <input
-            name="model"
-            defaultValue={initial?.model || ""}
-            placeholder="e.g. 320D3, FX6 Cinema, Hiace GL"
-            className="w-full px-4 py-2.5 rounded-xl border border-border bg-background text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-amber-500/30"
-          />
-        </div>
-
-        {/* Image Upload Area */}
-        <div className="space-y-2 sm:col-span-2">
-          <label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
-            Equipment Image *
-          </label>
-
-          {previewUrl && (
-            <div className="relative w-48 h-32 rounded-2xl overflow-hidden border border-border bg-muted mb-2">
-              <img src={previewUrl} alt="Preview" className="w-full h-full object-cover" />
-            </div>
-          )}
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <input
-              type="url"
-              value={imageUrl}
-              disabled={Boolean(file)}
-              onChange={(e) => {
-                setImageUrl(e.target.value);
-                setPreviewUrl(e.target.value);
-              }}
-              placeholder="Direct image URL (https://...)"
-              className="w-full px-4 py-2.5 rounded-xl border border-border bg-background text-sm text-foreground placeholder:text-muted-foreground disabled:opacity-50"
-            />
-
-            <label className="flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl border border-dashed border-border hover:border-amber-500/40 bg-muted/30 cursor-pointer text-xs font-semibold text-muted-foreground transition-colors">
-              <Upload className="w-4 h-4 text-amber-600" />
-              <span>{file ? file.name : "Upload photo via ImgBB"}</span>
-              <input
-                type="file"
-                accept="image/*"
-                onChange={handleFileChange}
-                className="hidden"
-              />
-            </label>
-          </div>
-        </div>
-
-        {/* Description */}
-        <div className="space-y-1 sm:col-span-2">
-          <label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
-            Detailed Description *
-          </label>
-          <textarea
-            name="description"
-            rows={3}
-            defaultValue={initial?.description || ""}
-            required
-            placeholder="Describe machine specifications, recent servicing, included attachments, and technical capabilities..."
-            className="w-full px-4 py-2.5 rounded-xl border border-border bg-background text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-amber-500/30"
-          />
-        </div>
-
-        {/* Terms & Conditions */}
-        <div className="space-y-1 sm:col-span-2">
-          <label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
-            Rental Terms &amp; Conditions *
-          </label>
-          <textarea
-            name="terms"
-            rows={3}
-            defaultValue={
-              initial?.terms ||
-              "Security deposit required upon delivery. Return equipment clean and with equal fuel levels. Late returns are charged extra."
-            }
-            required
-            placeholder="Security deposit requirements, authorized operator qualifications, fuel conditions, and penalty clauses..."
-            className="w-full px-4 py-2.5 rounded-xl border border-border bg-background text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-amber-500/30"
-          />
-        </div>
+        </label>
       </div>
 
-      {/* Submit Button */}
-      <div className="pt-4 border-t border-border flex items-center justify-end gap-3">
-        <button
-          type="button"
-          onClick={() => router.back()}
-          className="px-5 py-2.5 rounded-xl border border-border text-sm font-semibold text-foreground hover:bg-muted"
-        >
-          Cancel
-        </button>
+      {/* Optional Direct Image URL + Preview */}
+      <div className="grid grid-cols-1 md:grid-cols-[1fr_auto] gap-4 items-center">
+        <div className="space-y-1.5">
+          <label className="block text-[13px] font-semibold text-foreground">
+            Or direct image URL *
+          </label>
+          <input
+            type="url"
+            value={imageUrl}
+            disabled={Boolean(file)}
+            onChange={(e) => {
+              setImageUrl(e.target.value);
+              setPreviewUrl(e.target.value);
+            }}
+            placeholder="https://..."
+            className="w-full h-12 px-4 rounded-[12px] border border-border bg-background text-sm text-foreground placeholder:text-muted-foreground disabled:opacity-50"
+          />
+        </div>
+
+        {previewUrl && (
+          <div className="w-28 h-20 rounded-[12px] overflow-hidden border border-border bg-muted shrink-0">
+            <img
+              src={previewUrl}
+              alt="Equipment preview"
+              className="w-full h-full object-cover"
+            />
+          </div>
+        )}
+      </div>
+
+      {/* Description */}
+      <div className="space-y-1.5">
+        <label className="block text-[13px] font-semibold text-foreground">
+          Description
+        </label>
+        <textarea
+          name="description"
+          rows={3}
+          defaultValue={initial?.description || ""}
+          required
+          placeholder="Specifications, servicing, attachments, capabilities..."
+          className="w-full p-4 rounded-[12px] border border-border bg-background text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring/30"
+        />
+      </div>
+
+      {/* Terms & conditions */}
+      <div className="space-y-1.5">
+        <label className="block text-[13px] font-semibold text-foreground">
+          Terms &amp; conditions
+        </label>
+        <textarea
+          name="terms"
+          rows={3}
+          defaultValue={
+            initial?.terms ||
+            "Security deposit required upon delivery. Return equipment clean and with equal fuel levels. Late returns are charged extra."
+          }
+          required
+          placeholder="Security deposit, operator qualifications, fuel, penalties..."
+          className="w-full p-4 rounded-[12px] border border-border bg-background text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring/30"
+        />
+      </div>
+
+      {/* Action Buttons */}
+      <div className="flex flex-wrap items-center gap-4 pt-2">
         <button
           type="submit"
           disabled={loading}
-          className="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl bg-primary text-primary-foreground font-bold text-sm hover:bg-amber-700 transition-colors shadow-md shadow-amber-900/15 disabled:opacity-50 cursor-pointer"
+          className="inline-flex items-center justify-center gap-2 px-9 h-[50px] rounded-full bg-primary text-primary-foreground text-[15px] font-semibold hover:opacity-90 transition-opacity disabled:opacity-50 cursor-pointer"
         >
           {loading ? (
             <>
               <Loader2 className="w-4 h-4 animate-spin" />
-              <span>{uploadingImage ? "Uploading Photo..." : "Saving Listing..."}</span>
+              <span>{uploadingImage ? "Uploading..." : "Saving..."}</span>
             </>
           ) : (
-            <>
-              <span>{initial ? "Update Equipment" : "Submit for Approval"}</span>
-              <ArrowRight className="w-4 h-4" />
-            </>
+            <span>{initial ? "Update listing" : "Publish listing"}</span>
           )}
+        </button>
+
+        <button
+          type="button"
+          onClick={() => router.back()}
+          className="px-8 h-[50px] rounded-full border border-border bg-card hover:bg-muted text-foreground text-[15px] font-semibold transition-colors cursor-pointer"
+        >
+          Cancel
         </button>
       </div>
     </form>
