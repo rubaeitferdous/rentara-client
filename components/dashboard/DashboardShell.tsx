@@ -6,6 +6,7 @@ import { useState } from "react";
 import { signOut } from "@/lib/auth-client";
 import { clearTokenCache } from "@/lib/api";
 import ThemeToggle from "@/components/ThemeToggle";
+import BrandLogo from "@/components/BrandLogo";
 import type { Role } from "@/types";
 import {
   BarChart3,
@@ -112,12 +113,9 @@ export default function DashboardShell({
           <Link
             href="/"
             onClick={onNavigate}
-            className="flex items-center gap-2 font-extrabold text-sm tracking-wide text-white mb-3"
+            className="inline-flex mb-3"
           >
-            <span className="w-7 h-7 rounded-lg bg-blue-600 flex items-center justify-center text-white font-extrabold shrink-0">
-              R
-            </span>
-            <span>RENTARA</span>
+            <BrandLogo variant="compact" forceDark />
           </Link>
 
           <div className="inline-block text-[10px] font-mono-num font-bold px-2 py-0.5 rounded bg-slate-800 text-amber-400 tracking-wider">
@@ -236,13 +234,8 @@ export default function DashboardShell({
                   )}
                 </>
               ) : (
-                <div className="flex items-center gap-2 md:hidden">
-                  <span className="w-6 h-6 rounded-md bg-blue-600 text-white font-extrabold text-xs flex items-center justify-center">
-                    R
-                  </span>
-                  <span className="font-extrabold text-sm tracking-wide text-foreground">
-                    RENTARA
-                  </span>
+                <div className="flex items-center md:hidden">
+                  <BrandLogo variant="compact" />
                 </div>
               )}
             </div>

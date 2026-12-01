@@ -6,6 +6,7 @@ import { useState } from "react";
 import { useSession, signOut } from "@/lib/auth-client";
 import { clearTokenCache } from "@/lib/api";
 import ThemeToggle from "@/components/ThemeToggle";
+import BrandLogo from "@/components/BrandLogo";
 import {
   LayoutDashboard,
   LogOut,
@@ -64,14 +65,8 @@ export default function Navbar() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-16 gap-4">
           {/* Brand Logo */}
-          <Link
-            href="/"
-            className="flex items-center gap-2.5 font-extrabold tracking-tight text-base text-foreground shrink-0"
-          >
-            <span className="w-8 h-8 rounded-lg bg-primary text-primary-foreground flex items-center justify-center text-sm font-extrabold">
-              R
-            </span>
-            <span>RENTARA</span>
+          <Link href="/" className="shrink-0">
+            <BrandLogo variant="full" />
           </Link>
 
           {/* Desktop Navigation Links */}

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import BrandLogo from "@/components/BrandLogo";
 import { Mail, MapPin, Phone, ShieldCheck } from "lucide-react";
 
 export default function Footer() {
@@ -8,14 +9,8 @@ export default function Footer() {
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-10 lg:gap-8">
           {/* Column 1: Brand & Telemetry Summary */}
           <div className="lg:col-span-5 space-y-4">
-            <Link
-              href="/"
-              className="inline-flex items-center gap-2.5 font-extrabold tracking-tight text-base text-white"
-            >
-              <span className="w-8 h-8 rounded-lg bg-blue-600 text-white flex items-center justify-center text-sm font-extrabold">
-                R
-              </span>
-              <span>RENTARA</span>
+            <Link href="/" className="inline-flex">
+              <BrandLogo variant="full" forceDark />
             </Link>
 
             <p className="text-xs sm:text-sm text-slate-400 leading-relaxed max-w-md">

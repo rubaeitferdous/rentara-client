@@ -45,9 +45,11 @@ export default function InvoiceModal({ booking, onClose }: InvoiceModalProps) {
         {/* Top Bar */}
         <div className="px-6 py-4 bg-muted border-b border-border flex items-center justify-between gap-4">
           <div className="flex items-center gap-2.5">
-            <span className="w-7 h-7 rounded-lg bg-blue-600 text-white font-extrabold text-xs flex items-center justify-center">
-              R
-            </span>
+            <img
+              src="/logo/rentara-icon.svg"
+              alt="Rentara"
+              className="w-8 h-8 rounded-lg ring-1 ring-border/60 shrink-0"
+            />
             <div>
               <h2 className="text-sm font-extrabold text-foreground">
                 Rentara Escrow Invoice

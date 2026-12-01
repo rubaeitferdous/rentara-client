@@ -24,7 +24,9 @@ export const metadata: Metadata = {
   description:
     "Connect directly with verified owners across construction, cinema production, agriculture, and live events with Stripe escrow protection.",
   icons: {
-    icon: "/favicon.ico",
+    icon: [{ url: "/logo/rentara-icon.svg", type: "image/svg+xml" }],
+    shortcut: "/logo/rentara-icon.svg",
+    apple: "/logo/rentara-icon.svg",
   },
 };
 

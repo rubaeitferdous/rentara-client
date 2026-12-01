@@ -8,6 +8,7 @@ import Swal from "sweetalert2";
 import { signIn, useSession } from "@/lib/auth-client";
 import { clearTokenCache } from "@/lib/api";
 import ThemeToggle from "@/components/ThemeToggle";
+import BrandLogo from "@/components/BrandLogo";
 import Loader from "@/components/Loader";
 
 function LoginContent() {
@@ -86,14 +87,8 @@ function LoginContent() {
     <div className="min-h-screen grid md:grid-cols-2 bg-card">
       {/* Left Obsidian Carbon Panel */}
       <div className="hidden md:flex bg-[#090D16] text-white p-8 sm:p-12 flex-col justify-between">
-        <Link
-          href="/"
-          className="flex items-center gap-2.5 font-extrabold tracking-tight text-base w-fit"
-        >
-          <span className="w-8 h-8 rounded-lg bg-blue-600 flex items-center justify-center text-white text-sm">
-            R
-          </span>
-          <span>RENTARA</span>
+        <Link href="/" className="inline-flex w-fit">
+          <BrandLogo variant="full" forceDark />
         </Link>
 
         <div className="space-y-4 my-10 max-w-lg">
@@ -115,14 +110,8 @@ function LoginContent() {
       {/* Right Form Panel */}
       <div className="relative bg-card flex flex-col justify-center p-6 sm:p-12">
         <div className="flex items-center justify-between md:justify-end md:absolute md:top-6 md:right-6 mb-8 md:mb-0">
-          <Link
-            href="/"
-            className="flex items-center gap-2 font-extrabold text-sm text-foreground md:hidden"
-          >
-            <span className="w-7 h-7 rounded-lg bg-primary text-primary-foreground flex items-center justify-center text-xs">
-              R
-            </span>
-            <span>RENTARA</span>
+          <Link href="/" className="inline-flex md:hidden">
+            <BrandLogo variant="compact" />
           </Link>
 
           <div className="flex items-center gap-2.5">
